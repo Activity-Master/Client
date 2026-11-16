@@ -6,6 +6,7 @@ import com.guicedee.activitymaster.fsdm.client.services.administration.ActivityM
 import com.guicedee.client.IGuiceContext;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.tuples.Tuple4;
+import io.vertx.core.Context;
 import io.vertx.core.Vertx;
 import lombok.extern.log4j.Log4j2;
 import org.hibernate.reactive.mutiny.Mutiny;
@@ -15,6 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import static com.guicedee.activitymaster.fsdm.client.services.IActivityMasterService.getISystem;
 import static com.guicedee.activitymaster.fsdm.client.services.IActivityMasterService.getISystemToken;
@@ -39,10 +41,10 @@ public final class SessionUtils {
     public static <T> Uni<T> withStatelessSessionTx(Mutiny.SessionFactory sessionFactory,
                                                     Function<Mutiny.StatelessSession, Uni<T>> work
     ) {
-        return sessionFactory.openStatelessSession()
+        return onSessionEventLoop(() -> sessionFactory.openStatelessSession()
                 .chain(session -> session
                         .withTransaction(tx -> work.apply(session))
-                        .eventually(session::close));
+                        .eventually(session::close)));
     }
 
     /**
@@ -67,7 +69,24 @@ public final class SessionUtils {
     public static <T> Uni<T> withStatelessSession(Mutiny.SessionFactory sessionFactory,
                                                   Function<Mutiny.StatelessSession, Uni<T>> work
     ) {
-        return sessionFactory.withStatelessSession(work::apply);
+        return onSessionEventLoop(() -> sessionFactory.withStatelessSession(work::apply));
+    }
+
+    /**
+     * executeBlocking inherits an event-loop context while running on a worker thread.
+     * Hibernate sees that context and may subscribe inline, but its connection operations
+     * require the actual event-loop thread. Return to the same context before opening a
+     * session, preserving its call-scoped identity and the caller's worker-pool ordering.
+     */
+    private static <T> Uni<T> onSessionEventLoop(Supplier<Uni<T>> work) {
+        return Uni.createFrom().deferred(() -> {
+            Context context = Vertx.currentContext();
+            if (context != null && context.isEventLoopContext() && !Context.isOnEventLoopThread()) {
+                return Uni.createFrom().<T>deferred(work::get)
+                        .runSubscriptionOn(task -> context.runOnContext(ignored -> task.run()));
+            }
+            return work.get();
+        });
     }
 
     /**
