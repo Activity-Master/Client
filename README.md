@@ -85,7 +85,7 @@ This repository consumes the `rules/` submodule as the canonical set of enterpri
 Use the diagrams in `docs/architecture/` (context + container + component plus sequences/ERD) to understand the system boundaries before editing code. Every diagram is a Mermaid source rendered via `https://mcp.mermaidchart.com/mcp`. The prompt/tracing anchor lives in `docs/PROMPT_REFERENCE.md`.
 
 ## Getting Started
-- Add the Maven artifact `com.guicedee.activitymaster:activity-master-client` (see `pom.xml`) to your GuicedEE module.
+- Add the Maven artifact `com.activity-master:activity-master-client` (see `pom.xml`) to your GuicedEE module.
 - Register the client via `ActivityMasterClientModuleInclusion` and rely on `IActivityMasterService` plus the supporting service APIs (`ISystemsService`, `IEnterpriseService`, etc.).
 - Cache tokens through the built-in `SYSTEM_TOKEN_CACHE` helper and respect CRTP fluent setters when chaining builders.
 
