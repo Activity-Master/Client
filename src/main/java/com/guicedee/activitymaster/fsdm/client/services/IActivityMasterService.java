@@ -101,13 +101,25 @@ public interface IActivityMasterService<J extends IActivityMasterService<J>>
  	if (cached != null) {
  		return Uni.createFrom().item(cached);
  	}
- 	IEnterpriseService<?> enterpriseService = com.guicedee.client.IGuiceContext.get(IEnterpriseService.class);
- 	return enterpriseService.getEnterprise(session, enterpriseName)
+     IEnterpriseService<?> enterpriseService = requireStatelessEnterpriseService(
+             com.guicedee.client.IGuiceContext.get(IEnterpriseService.class));
+     return requireStatelessEnterpriseLookup(enterpriseService.getEnterprise(session, enterpriseName))
  			.onItem().invoke(ent -> {
  				if (ent != null && ent.getId() != null) {
  					ENTERPRISE_CACHE.put(enterpriseName, ent);
  				}
  			});
+ }
+
+ // Separate a missing service from a violated reactive return contract. Neither is an enterprise-not-found result.
+ private static IEnterpriseService<?> requireStatelessEnterpriseService(IEnterpriseService<?> service) {
+     if (service == null) throw new IllegalStateException("ActivityMaster stateless enterprise service unavailable");
+     return service;
+ }
+
+ private static Uni<IEnterprise<?, ?>> requireStatelessEnterpriseLookup(Uni<IEnterprise<?, ?>> lookup) {
+     if (lookup == null) throw new IllegalStateException("ActivityMaster stateless enterprise lookup unavailable");
+     return lookup;
  }
 
  /** Stateless variant of {@link #getISystemToken(Mutiny.StatelessSession, String, IEnterprise)} (same per-enterprise cache). */
