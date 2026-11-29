@@ -12,7 +12,7 @@
 ![Hibernate Reactive](https://img.shields.io/badge/Hibernate-Reactive-59666C?logo=hibernate)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-4169E1?logo=postgresql&logoColor=white)
 ![Guice](https://img.shields.io/badge/Guice-Enabled-2F4F4F)
-![GuicedEE](https://img.shields.io/badge/GuicedEE-Client-0A7)
+![Guiced](https://img.shields.io/badge/GuicedEE-Client-0A7)
 
 Client Library for the Activity Master.
 
@@ -21,7 +21,7 @@ Public persistence APIs accept `Mutiny.StatelessSession`. Stateful
 [Session API visibility](docs/architecture/session-api.md).
 
 ## ✨ Features
-- GuicedEE-based client services for Activity Master FSDM operations
+- Guiced-based client services for Activity Master FSDM operations
 - CRTP-style fluent builders and DTOs for type-safe request composition
 - Reactive integrations (Vert.x 5 + Mutiny) for async flows
 - Token cache helpers and secure propagation of SecurityToken metadata
@@ -39,7 +39,7 @@ Add the dependency to your Maven project. Versions are managed via the parent/BO
 
 ## 🚀 Quick Start
 1. Add the dependency above to your app.
-2. Register the client module in your GuicedEE bootstrap (e.g., include `ActivityMasterClientModuleInclusion`).
+2. Register the client module in your Guiced bootstrap (e.g., include `ActivityMasterClientModuleInclusion`).
 3. Copy `.env.example` to `.env` and fill in required values.
 4. Build and run tests:
 
@@ -85,7 +85,7 @@ This repository consumes the `rules/` submodule as the canonical set of enterpri
 Use the diagrams in `docs/architecture/` (context + container + component plus sequences/ERD) to understand the system boundaries before editing code. Every diagram is a Mermaid source rendered via `https://mcp.mermaidchart.com/mcp`. The prompt/tracing anchor lives in `docs/PROMPT_REFERENCE.md`.
 
 ## Getting Started
-- Add the Maven artifact `com.activity-master:activity-master-client` (see `pom.xml`) to your GuicedEE module.
+- Add the Maven artifact `com.activity-master:activity-master-client` (see `pom.xml`) to your Guiced module.
 - Register the client via `ActivityMasterClientModuleInclusion` and rely on `IActivityMasterService` plus the supporting service APIs (`ISystemsService`, `IEnterpriseService`, etc.).
 - Cache tokens through the built-in `SYSTEM_TOKEN_CACHE` helper and respect CRTP fluent setters when chaining builders.
 
@@ -94,7 +94,7 @@ Use the diagrams in `docs/architecture/` (context + container + component plus s
 - Inject PostgreSQL credentials, token secrets, and logging toggles via Terraform or GitHub Actions secrets before deployment.
 
 ## CI & Secrets
-- GitHub Actions (see `.github/workflows/ci.yml`) wires the shared GuicedEE workflow and expects secrets such as `USERNAME`, `USER_TOKEN`, `SONA_USERNAME`, `SONA_PASSWORD`, `POSTGRES_APP_PASSWORD`, `KEYCLOAK_ADMIN_PASSWORD`, and `JWT_TEST_TOKEN`.
+- GitHub Actions (see `.github/workflows/ci.yml`) wires the shared Guiced workflow and expects secrets such as `USERNAME`, `USER_TOKEN`, `SONA_USERNAME`, `SONA_PASSWORD`, `POSTGRES_APP_PASSWORD`, `KEYCLOAK_ADMIN_PASSWORD`, and `JWT_TEST_TOKEN`.
 - Jacoco/BrowserStack coverage, health endpoints, and Log4j2 configuration all follow their respective rule guide links inside `rules/generative/platform/`.
 
 ## 🧰 Troubleshooting & Best Practices

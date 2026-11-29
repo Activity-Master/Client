@@ -4,8 +4,8 @@
 C4Container
     Person(client_dev, "Client Developer", "Integrates the Activity Master Client into bounded-context services")
     System_Boundary(activity_master_client_boundary, "Activity Master Client Module") {
-        Container(client_library, "Activity Master Client", "Java 25 / Maven / GuicedEE + Vert.x", "Exports SPI surfaces such as `IActivityMasterService` and supporting service APIs.")
-        Container(logic_container, "GuicedInjection / Lifecycle Host", "GuicedEE", "Discovers the client module, applies module inclusions, logging via Log4j2, and pre-startup hooks.")
+        Container(client_library, "Activity Master Client", "Java 25 / Maven / Guiced + Vert.x", "Exports SPI surfaces such as `IActivityMasterService` and supporting service APIs.")
+        Container(logic_container, "GuicedInjection / Lifecycle Host", "Guiced", "Discovers the client module, applies module inclusions, logging via Log4j2, and pre-startup hooks.")
         Container(runtime, "Vert.x 5 Event Loop", "Vert.x + Mutiny", "Executes reactive flows, such as `Mutiny.Session` and `ISystemsService` API calls.")
     }
     System_Ext(postgres, "PostgreSQL Database", "Stores FSDM domain tables (enterprise/system/token metadata)")
@@ -23,7 +23,7 @@ C4Container
 ```
 
 ## Narrative
-- The **Activity Master Client** module is built as a Maven Java 25 artifact that exports SPI interfaces (`com.guicedee.activitymaster.fsdm.client.services.*`) and fluent CRTP helpers, relying on GuicedEE for wiring and lifecycle integration.
+- The **Activity Master Client** module is built as a Maven Java 25 artifact that exports SPI interfaces (`com.guicedee.activitymaster.fsdm.client.services.*`) and fluent CRTP helpers, relying on Guiced for wiring and lifecycle integration.
 - **GuicedInjection** discovers the module via `ActivityMasterClientModuleInclusion`, applies `ConsoleLogActivityMasterProgressMaster`, and invites pre-startup hooks (`ActivityMasterClientPreStartup`).
 - **Vert.x 5 / Mutiny** powers the runtime, supplying `Mutiny.Session` contexts consumed by `ISystemsService`, `ISystems`, and `ISystemToken` helpers while the module backs data with **Hibernate Reactive 7** against **PostgreSQL**.
 - This repository documents the system via the **Rules Repository submodule** to close the loop across RULES, GUIDES, GLOSSARY, and IMPLEMENTATION, ensuring compliance with the adopted governance model.

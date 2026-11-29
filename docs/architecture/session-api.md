@@ -29,5 +29,5 @@ relationship itself must chain its lookup after the mutation completes.
 
 This policy covers declarations owned by ActivityMaster, including its feature
 modules. It does not alter methods inherited from external libraries or the
-shared GuicedEE persistence factory lifecycle. `PublicSessionApiTest` checks
+shared Guiced persistence factory lifecycle. `PublicSessionApiTest` checks
 compiled ActivityMaster declarations, including generic callback signatures.
