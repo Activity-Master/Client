@@ -10,12 +10,11 @@ import java.lang.annotation.*;
 @Target({ElementType.METHOD, ElementType.PARAMETER})
 @Inherited
 @Documented
-public @interface ResourceItem
-{
-	/**
-	 * The classification name to assign to the resource item.
-	 *
-	 * @return The classification name
-	 */
-	String value();
+public @interface ResourceItem {
+    /**
+     * The classification name to assign to the resource item.
+     *
+     * @return The classification name
+     */
+    String value();
 }

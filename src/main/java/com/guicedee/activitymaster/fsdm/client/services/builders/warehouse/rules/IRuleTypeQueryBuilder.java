@@ -7,7 +7,6 @@ import com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderFl
 
 import java.util.UUID;
 
-
 /**
  * Query builder for Rule Types.
  *
@@ -16,9 +15,6 @@ import java.util.UUID;
  */
 public interface IRuleTypeQueryBuilder<J extends IRuleTypeQueryBuilder<J, E>, E extends IRulesType<E, J>>
         extends IQueryBuilderDefault<J, E, UUID>,
-        IQueryBuilderFlags<J, E, UUID>,
-        IQueryBuilderEnterprise<J, E, UUID>,
-        IQueryBuilderClassifications<J, E, UUID>
-{
-
-}
+                IQueryBuilderFlags<J, E, UUID>,
+                IQueryBuilderEnterprise<J, E, UUID>,
+                IQueryBuilderClassifications<J, E, UUID> {}

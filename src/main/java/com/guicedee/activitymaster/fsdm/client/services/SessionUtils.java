@@ -29,22 +29,20 @@ import static com.guicedee.activitymaster.fsdm.client.services.IActivityMasterSe
  */
 @Log4j2
 public final class SessionUtils {
-    private static final Map<StatelessActivityMasterKey, StatelessActivityMasterContext> STATELESS_ACTIVITY_MASTER_CONTEXT_CACHE =
-            new ConcurrentHashMap<>();
+    private static final Map<StatelessActivityMasterKey, StatelessActivityMasterContext>
+            STATELESS_ACTIVITY_MASTER_CONTEXT_CACHE = new ConcurrentHashMap<>();
 
-    private SessionUtils() {
-    }
+    private SessionUtils() {}
 
     /**
      * Run the provided work within a Hibernate-managed stateless session and transaction.
      */
-    public static <T> Uni<T> withStatelessSessionTx(Mutiny.SessionFactory sessionFactory,
-                                                    Function<Mutiny.StatelessSession, Uni<T>> work
-    ) {
-        return onSessionEventLoop(() -> sessionFactory.openStatelessSession()
-                .chain(session -> session
-                        .withTransaction(tx -> work.apply(session))
-                        .eventually(session::close)));
+    public static <T> Uni<T> withStatelessSessionTx(
+            Mutiny.SessionFactory sessionFactory, Function<Mutiny.StatelessSession, Uni<T>> work) {
+        return onSessionEventLoop(() -> sessionFactory
+                .openStatelessSession()
+                .chain(session ->
+                        session.withTransaction(tx -> work.apply(session)).eventually(session::close)));
     }
 
     /**
@@ -52,9 +50,8 @@ public final class SessionUtils {
      * Stateless sessions have no persistence context or dirty-checking snapshots.
      * Callers performing writes must use a transaction helper.
      */
-    public static <T> Uni<T> withSessionReadOnly(Mutiny.SessionFactory sessionFactory,
-                                                 Function<Mutiny.StatelessSession, Uni<T>> work
-    ) {
+    public static <T> Uni<T> withSessionReadOnly(
+            Mutiny.SessionFactory sessionFactory, Function<Mutiny.StatelessSession, Uni<T>> work) {
         return withStatelessSession(sessionFactory, work);
     }
 
@@ -66,9 +63,8 @@ public final class SessionUtils {
      * not need lazy navigation back through managed entities. Prefer this for high-volume leaf
      * GraphQL fetchers that map straight to a transport shape.
      */
-    public static <T> Uni<T> withStatelessSession(Mutiny.SessionFactory sessionFactory,
-                                                  Function<Mutiny.StatelessSession, Uni<T>> work
-    ) {
+    public static <T> Uni<T> withStatelessSession(
+            Mutiny.SessionFactory sessionFactory, Function<Mutiny.StatelessSession, Uni<T>> work) {
         return onSessionEventLoop(() -> sessionFactory.withStatelessSession(work::apply));
     }
 
@@ -82,7 +78,8 @@ public final class SessionUtils {
         return Uni.createFrom().deferred(() -> {
             Context context = Vertx.currentContext();
             if (context != null && context.isEventLoopContext() && !Context.isOnEventLoopThread()) {
-                return Uni.createFrom().<T>deferred(work::get)
+                return Uni.createFrom()
+                        .<T>deferred(work::get)
                         .runSubscriptionOn(task -> context.runOnContext(ignored -> task.run()));
             }
             return work.get();
@@ -104,25 +101,23 @@ public final class SessionUtils {
      * @param fn             Reactive function to execute which receives (session, enterprise, system, tokens)
      * @return A Uni of the function's result type. Session lifecycle and transaction are managed internally.
      */
-    public static <T> Uni<T> withSystemAndToken(String enterpriseName, String systemName,
-                                                java.util.function.Function<Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>> fn
-    ) {
+    public static <T> Uni<T> withSystemAndToken(
+            String enterpriseName,
+            String systemName,
+            java.util.function.Function<
+                            Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>>
+                    fn) {
         log.trace("Executing as system '{}' with its own identity token", systemName);
         Mutiny.SessionFactory sessionFactory = IGuiceContext.get(Mutiny.SessionFactory.class);
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        return withStatelessSessionTx(sessionFactory, session ->
-                enterpriseService.getEnterprise(session, enterpriseName)
+        return withStatelessSessionTx(
+                sessionFactory,
+                session -> enterpriseService
+                        .getEnterprise(session, enterpriseName)
                         .chain(enterprise -> getISystem(session, systemName, enterprise)
                                 .chain(system -> getISystemToken(session, systemName, enterprise)
-                                        .chain(token -> fn.apply(Tuple4.of(session,
-                                                                           enterprise,
-                                                                           system,
-                                                                           new UUID[]{token}
-                                        )))
-
-                                )
-                        )
-        );
+                                        .chain(token -> fn.apply(
+                                                Tuple4.of(session, enterprise, system, new UUID[] {token}))))));
     }
 
     /**
@@ -140,9 +135,12 @@ public final class SessionUtils {
      * @param fn             Reactive function to execute which receives (session, enterprise, system, tokens)
      * @return A Uni of the function's result type. Session lifecycle and transaction are managed internally.
      */
-    public static <T> Uni<T> withActivityMaster(String enterpriseName, String systemName,
-                                                java.util.function.Function<Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>> fn
-    ) {
+    public static <T> Uni<T> withActivityMaster(
+            String enterpriseName,
+            String systemName,
+            java.util.function.Function<
+                            Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>>
+                    fn) {
         return withSystemAndToken(enterpriseName, systemName, fn);
     }
 
@@ -162,24 +160,23 @@ public final class SessionUtils {
      * @param fn             Reactive read function receiving (session, enterprise, system, tokens)
      * @return A Uni of the function's result type.
      */
-    public static <T> Uni<T> withSystemAndTokenReadOnly(String enterpriseName, String systemName,
-                                                        java.util.function.Function<Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>> fn
-    ) {
+    public static <T> Uni<T> withSystemAndTokenReadOnly(
+            String enterpriseName,
+            String systemName,
+            java.util.function.Function<
+                            Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>>
+                    fn) {
         log.trace("Executing read-only as system '{}' with its own identity token", systemName);
         Mutiny.SessionFactory sessionFactory = IGuiceContext.get(Mutiny.SessionFactory.class);
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        return withSessionReadOnly(sessionFactory, session ->
-                enterpriseService.getEnterprise(session, enterpriseName)
+        return withSessionReadOnly(
+                sessionFactory,
+                session -> enterpriseService
+                        .getEnterprise(session, enterpriseName)
                         .chain(enterprise -> getISystem(session, systemName, enterprise)
                                 .chain(system -> getISystemToken(session, systemName, enterprise)
-                                        .chain(token -> fn.apply(Tuple4.of(session,
-                                                                           enterprise,
-                                                                           system,
-                                                                           new UUID[]{token}
-                                        )))
-                                )
-                        )
-        );
+                                        .chain(token -> fn.apply(
+                                                Tuple4.of(session, enterprise, system, new UUID[] {token}))))));
     }
 
     /**
@@ -196,9 +193,12 @@ public final class SessionUtils {
      * @param fn             Reactive read function receiving (session, enterprise, system, tokens)
      * @return A Uni of the function's result type.
      */
-    public static <T> Uni<T> withActivityMasterReadOnly(String enterpriseName, String systemName,
-                                                        java.util.function.Function<Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>> fn
-    ) {
+    public static <T> Uni<T> withActivityMasterReadOnly(
+            String enterpriseName,
+            String systemName,
+            java.util.function.Function<
+                            Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>>
+                    fn) {
         return withSystemAndTokenReadOnly(enterpriseName, systemName, fn);
     }
 
@@ -221,27 +221,29 @@ public final class SessionUtils {
      * @param fn             Reactive function receiving (statelessSession, enterprise, system, tokens)
      * @return A Uni of the function's result type. Stateless session lifecycle and transaction are managed internally.
      */
-    public static <T> Uni<T> withSystemAndTokenStateless(String enterpriseName, String systemName,
-                                                         java.util.function.Function<Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>> fn
-    ) {
+    public static <T> Uni<T> withSystemAndTokenStateless(
+            String enterpriseName,
+            String systemName,
+            java.util.function.Function<
+                            Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>>
+                    fn) {
         log.trace("Executing stateless as system '{}' with its own identity token", systemName);
         Mutiny.SessionFactory sessionFactory = IGuiceContext.get(Mutiny.SessionFactory.class);
-        return withStatelessSessionTx(sessionFactory, session ->
-                getStatelessActivityMasterContext(session, enterpriseName, systemName)
-                        .chain(context -> fn.apply(Tuple4.of(session,
-                                                             context.enterprise(),
-                                                             context.system(),
-                                                             context.identityTokens()
-                        )))
-        );
+        return withStatelessSessionTx(
+                sessionFactory,
+                session -> getStatelessActivityMasterContext(session, enterpriseName, systemName)
+                        .chain(context -> fn.apply(
+                                Tuple4.of(session, context.enterprise(), context.system(), context.identityTokens()))));
     }
 
     /** True only for PostgreSQL serialization failures, never for authorization failures. */
     public static boolean isSerializationFailure(Throwable error) {
-        for(Throwable current=error;current!=null;current=current.getCause()) {
-            for(String method:java.util.List.of("getSQLState","getSqlState")) try {
-                if("40001".equals(current.getClass().getMethod(method).invoke(current)))return true;
-            } catch(ReflectiveOperationException | SecurityException ignored) { }
+        for (Throwable current = error; current != null; current = current.getCause()) {
+            for (String method : java.util.List.of("getSQLState", "getSqlState"))
+                try {
+                    if ("40001".equals(current.getClass().getMethod(method).invoke(current))) return true;
+                } catch (ReflectiveOperationException | SecurityException ignored) {
+                }
         }
         return false;
     }
@@ -249,17 +251,24 @@ public final class SessionUtils {
     /** Runs one independently committed operation on a serializable stateless transaction.
      * Isolation is set before resolving the context, which may itself query the database.
      * Callers must surface or safely retry serialization failures only after rollback. */
-    public static <T> Uni<T> withSerializableSystemAndTokenStateless(String enterpriseName, String systemName,
-            java.util.function.Function<Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>> fn) {
+    public static <T> Uni<T> withSerializableSystemAndTokenStateless(
+            String enterpriseName,
+            String systemName,
+            java.util.function.Function<
+                            Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>>
+                    fn) {
         Mutiny.SessionFactory sessionFactory = IGuiceContext.get(Mutiny.SessionFactory.class);
-        return withStatelessSessionTx(sessionFactory, session -> session.createNativeQuery("set transaction isolation level serializable").executeUpdate()
-                .chain(() -> getStatelessActivityMasterContext(session, enterpriseName, systemName))
-                .chain(context -> fn.apply(Tuple4.of(session, context.enterprise(), context.system(), context.identityTokens()))));
+        return withStatelessSessionTx(
+                sessionFactory,
+                session -> session.createNativeQuery("set transaction isolation level serializable")
+                        .executeUpdate()
+                        .chain(() -> getStatelessActivityMasterContext(session, enterpriseName, systemName))
+                        .chain(context -> fn.apply(
+                                Tuple4.of(session, context.enterprise(), context.system(), context.identityTokens()))));
     }
 
-    private static Uni<StatelessActivityMasterContext> getStatelessActivityMasterContext(Mutiny.StatelessSession session,
-                                                                                         String enterpriseName,
-                                                                                         String systemName) {
+    private static Uni<StatelessActivityMasterContext> getStatelessActivityMasterContext(
+            Mutiny.StatelessSession session, String enterpriseName, String systemName) {
         StatelessActivityMasterKey key = new StatelessActivityMasterKey(enterpriseName, systemName);
         StatelessActivityMasterContext cached = STATELESS_ACTIVITY_MASTER_CONTEXT_CACHE.get(key);
         if (cached != null) {
@@ -268,10 +277,8 @@ public final class SessionUtils {
         return getIEnterprise(session, enterpriseName)
                 .chain(enterprise -> getISystem(session, systemName, enterprise)
                         .chain(system -> getISystemToken(session, systemName, enterprise)
-                                .map(token -> new StatelessActivityMasterContext(enterprise,
-                                                                                 system,
-                                                                                 new UUID[]{token}
-                                ))))
+                                .map(token ->
+                                        new StatelessActivityMasterContext(enterprise, system, new UUID[] {token}))))
                 .invoke(context -> STATELESS_ACTIVITY_MASTER_CONTEXT_CACHE.put(key, context));
     }
 
@@ -288,12 +295,14 @@ public final class SessionUtils {
      * @param fn             Reactive function receiving (statelessSession, enterprise, system, tokens)
      * @return A Uni of the function's result type.
      */
-    public static <T> Uni<T> withActivityMasterStateless(String enterpriseName, String systemName,
-                                                         java.util.function.Function<Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>> fn
-    ) {
+    public static <T> Uni<T> withActivityMasterStateless(
+            String enterpriseName,
+            String systemName,
+            java.util.function.Function<
+                            Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>>
+                    fn) {
         return withSystemAndTokenStateless(enterpriseName, systemName, fn);
     }
-
 
     /**
      * Context-aware variant of {@link #withActivityMaster(String, String, Function)} that resolves
@@ -317,31 +326,26 @@ public final class SessionUtils {
      * @param fn         reactive function receiving (session, enterprise, system, tokens)
      * @return a Uni of the function's result type
      */
-    public static <T> Uni<T> withActivityMasterFromContext(String systemName,
-                                                           Function<Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>> fn
-    ) {
+    public static <T> Uni<T> withActivityMasterFromContext(
+            String systemName,
+            Function<Tuple4<Mutiny.StatelessSession, IEnterprise<?, ?>, ISystems<?, ?>, UUID[]>, Uni<T>> fn) {
         log.trace("Executing with activity master details resolved from call context");
         ActivityMasterConfiguration configuration = ActivityMasterConfiguration.get();
         UUID enterpriseId = configuration.getEnterpriseId();
         Mutiny.SessionFactory sessionFactory = IGuiceContext.get(Mutiny.SessionFactory.class);
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
         return withStatelessSessionTx(sessionFactory, session -> {
-                                 Uni<IEnterprise<?, ?>> enterpriseUni = enterpriseId != null
-                                         ? enterpriseService.getEnterprise(session, enterpriseId)
-                                         : enterpriseService.getEnterprise(session, ActivityMasterConfiguration.applicationEnterpriseName);
-                                 return enterpriseUni
-                                         .chain(enterprise -> getISystem(session, systemName, enterprise)
-                                                 .chain(system -> getISystemToken(session, systemName, enterprise)
-                                                         .chain(token -> fn.apply(Tuple4.of(session, enterprise, system,
-                                                                                            contextTokens(token,
-                                                                                                          configuration.getIdentityToken()
-                                                                                            )
-                                                         )))
-
-                                                 )
-                                         );
-                             }
-        );
+            Uni<IEnterprise<?, ?>> enterpriseUni = enterpriseId != null
+                    ? enterpriseService.getEnterprise(session, enterpriseId)
+                    : enterpriseService.getEnterprise(session, ActivityMasterConfiguration.applicationEnterpriseName);
+            return enterpriseUni.chain(enterprise -> getISystem(session, systemName, enterprise)
+                    .chain(system -> getISystemToken(session, systemName, enterprise)
+                            .chain(token -> fn.apply(Tuple4.of(
+                                    session,
+                                    enterprise,
+                                    system,
+                                    contextTokens(token, configuration.getIdentityToken()))))));
+        });
     }
 
     /**
@@ -360,10 +364,11 @@ public final class SessionUtils {
     public static Uni<UUID> getSystemToken(String enterpriseName, String systemName) {
         Mutiny.SessionFactory sessionFactory = IGuiceContext.get(Mutiny.SessionFactory.class);
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        return withSessionReadOnly(sessionFactory, session ->
-                enterpriseService.getEnterprise(session, enterpriseName)
-                        .chain(enterprise -> getISystemToken(session, systemName, enterprise))
-        );
+        return withSessionReadOnly(
+                sessionFactory,
+                session -> enterpriseService
+                        .getEnterprise(session, enterpriseName)
+                        .chain(enterprise -> getISystemToken(session, systemName, enterprise)));
     }
 
     /**
@@ -372,9 +377,9 @@ public final class SessionUtils {
      */
     private static UUID[] contextTokens(UUID systemToken, UUID identityToken) {
         if (identityToken != null && !identityToken.equals(systemToken)) {
-            return new UUID[]{systemToken, identityToken};
+            return new UUID[] {systemToken, identityToken};
         }
-        return new UUID[]{systemToken};
+        return new UUID[] {systemToken};
     }
 
     private record StatelessActivityMasterKey(String enterpriseName, String systemName) {
@@ -384,9 +389,8 @@ public final class SessionUtils {
         }
     }
 
-    private record StatelessActivityMasterContext(IEnterprise<?, ?> enterprise,
-                                                  ISystems<?, ?> system,
-                                                  UUID[] identityTokens) {
+    private record StatelessActivityMasterContext(
+            IEnterprise<?, ?> enterprise, ISystems<?, ?> system, UUID[] identityTokens) {
         @Override
         public UUID[] identityTokens() {
             return identityTokens.clone();
@@ -410,20 +414,12 @@ public final class SessionUtils {
      * @param description a short label used in log messages (e.g. "event 123 classifications")
      */
     public static void fireAndForget(Uni<?> uni, String description) {
-        Vertx vertx = Vertx.currentContext() != null
-                ? Vertx.currentContext().owner()
-                : IGuiceContext.get(Vertx.class);
+        Vertx vertx = Vertx.currentContext() != null ? Vertx.currentContext().owner() : IGuiceContext.get(Vertx.class);
         io.vertx.core.Context newCtx = vertx.getOrCreateContext();
-        newCtx.runOnContext(v ->
-                                    uni.subscribe().with(
-                                            success -> log.trace("Async operation completed: {}", description),
-                                            failure -> log.error("Async operation failed: {}: {}",
-                                                                 description,
-                                                                 failure.getMessage(),
-                                                                 failure
-                                            )
-                                    )
-        );
+        newCtx.runOnContext(v -> uni.subscribe()
+                .with(
+                        success -> log.trace("Async operation completed: {}", description),
+                        failure -> log.error(
+                                "Async operation failed: {}: {}", description, failure.getMessage(), failure)));
     }
-
 }

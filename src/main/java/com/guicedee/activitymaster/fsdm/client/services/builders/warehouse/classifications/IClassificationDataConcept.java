@@ -13,12 +13,10 @@ import java.util.UUID;
  * @param <J> The entity type
  * @param <Q> The query builder type
  */
-public interface IClassificationDataConcept<J extends IClassificationDataConcept<J, Q>,
-		Q extends IClassificationDataConceptQueryBuilder<Q, J>>
-		extends IWarehouseNameAndDescriptionTable<J, Q, UUID>,
-		        IContainsEnterprise<J>,
-		        IContainsActiveFlags<J>,
-		        IContainsSystem<J>,
-		        IManageResourceItems<J>
-{
-}
+public interface IClassificationDataConcept<
+                J extends IClassificationDataConcept<J, Q>, Q extends IClassificationDataConceptQueryBuilder<Q, J>>
+        extends IWarehouseNameAndDescriptionTable<J, Q, UUID>,
+                IContainsEnterprise<J>,
+                IContainsActiveFlags<J>,
+                IContainsSystem<J>,
+                IManageResourceItems<J> {}

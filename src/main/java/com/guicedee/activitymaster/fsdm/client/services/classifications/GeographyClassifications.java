@@ -1,37 +1,33 @@
 package com.guicedee.activitymaster.fsdm.client.services.classifications;
 
+public enum GeographyClassifications {
+    ;
+    private String classificationValue;
+    private com.guicedee.activitymaster.fsdm.client.services.classifications.EnterpriseClassificationDataConcepts
+            dataConceptValue;
 
-public enum GeographyClassifications
-{
+    GeographyClassifications(
+            String classificationValue,
+            com.guicedee.activitymaster.fsdm.client.services.classifications.EnterpriseClassificationDataConcepts
+                    dataConceptValue) {
+        this.classificationValue = classificationValue;
+        this.dataConceptValue = dataConceptValue;
+    }
 
-	;
-	private String classificationValue;
-	private com.guicedee.activitymaster.fsdm.client.services.classifications.EnterpriseClassificationDataConcepts dataConceptValue;
+    GeographyClassifications(String classificationValue) {
+        this.classificationValue = classificationValue;
+    }
 
-	GeographyClassifications(String classificationValue, com.guicedee.activitymaster.fsdm.client.services.classifications.EnterpriseClassificationDataConcepts dataConceptValue)
-	{
-		this.classificationValue = classificationValue;
-		this.dataConceptValue = dataConceptValue;
-	}
+    public String classificationDescription() {
+        return classificationValue;
+    }
 
-	GeographyClassifications(String classificationValue)
-	{
-		this.classificationValue = classificationValue;
-	}
+    public com.guicedee.activitymaster.fsdm.client.services.classifications.EnterpriseClassificationDataConcepts
+            concept() {
+        return dataConceptValue;
+    }
 
-
-	public String classificationDescription()
-	{
-		return classificationValue;
-	}
-
-	public com.guicedee.activitymaster.fsdm.client.services.classifications.EnterpriseClassificationDataConcepts concept()
-	{
-		return dataConceptValue;
-	}
-	
-	public String toString()
-	{
-		return name();
-	}
+    public String toString() {
+        return name();
+    }
 }

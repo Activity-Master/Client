@@ -13,7 +13,10 @@ import lombok.Setter;
  * Library-managed folders and types are rejected.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class SecurityTokenMoveDTO {
@@ -26,4 +29,3 @@ public class SecurityTokenMoveDTO {
     @NotNull
     public String newParentName;
 }
-

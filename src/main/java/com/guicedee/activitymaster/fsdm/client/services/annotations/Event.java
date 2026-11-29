@@ -10,19 +10,18 @@ import java.lang.annotation.*;
 @Target(ElementType.METHOD)
 @Inherited
 @Documented
-public @interface Event
-{
-	/**
-	 * Start an event chain with the given EventType name.
-	 *
-	 * @return The event type name
-	 */
-	String value();
+public @interface Event {
+    /**
+     * Start an event chain with the given EventType name.
+     *
+     * @return The event type name
+     */
+    String value();
 
-	/**
-	 * The classification to use when the event is nested within a hierarchy.
-	 *
-	 * @return The parent hierarchy classification name, defaults to "NoClassification"
-	 */
-	String parentHierarchyClassificationName() default "NoClassification";
+    /**
+     * The classification to use when the event is nested within a hierarchy.
+     *
+     * @return The parent hierarchy classification name, defaults to "NoClassification"
+     */
+    String parentHierarchyClassificationName() default "NoClassification";
 }

@@ -6,7 +6,6 @@ import io.smallrye.mutiny.Uni;
 
 import java.io.Serializable;
 
-public interface IOnCreateUser<J extends IOnCreateUser<J>> extends Serializable, IDefaultService<J>
-{
-	Uni<IInvolvedParty<?, ?>> createUser(String domain, String username, String password);
+public interface IOnCreateUser<J extends IOnCreateUser<J>> extends Serializable, IDefaultService<J> {
+    Uni<IInvolvedParty<?, ?>> createUser(String domain, String username, String password);
 }

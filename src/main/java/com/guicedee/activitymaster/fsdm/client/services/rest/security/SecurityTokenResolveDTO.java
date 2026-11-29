@@ -13,7 +13,10 @@ import java.util.UUID;
  * through (itself plus every group/folder it belongs to, transitively).
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class SecurityTokenResolveDTO {
@@ -25,4 +28,3 @@ public class SecurityTokenResolveDTO {
     /** Resolve the identity token by name instead of supplying its {@link #identityToken} varchar. */
     public String name;
 }
-

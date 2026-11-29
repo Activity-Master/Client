@@ -13,7 +13,10 @@ import java.util.UUID;
  * (children) and the groups/folders it belongs to (parents).
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class SecurityTokenDTO {
@@ -38,4 +41,3 @@ public class SecurityTokenDTO {
     /** Groups/folders this token belongs to (parents) — populated only when {@code MemberOf} is requested. */
     public List<SecurityTokenRef> memberOf;
 }
-

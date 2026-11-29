@@ -61,8 +61,8 @@ public interface IEnterpriseService<J extends IEnterpriseService<J>> extends IPr
     /**
      * Stateless variant of {@link #getUpdates(Mutiny.StatelessSession, IEnterprise)}.
      */
-    Uni<Map<Integer, Class<? extends ISystemUpdate>>> getUpdates(Mutiny.StatelessSession session,
-                                                                 IEnterprise<?, ?> enterprise);
+    Uni<Map<Integer, Class<? extends ISystemUpdate>>> getUpdates(
+            Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise);
 
     /**
      * Gets all possible updates for the system.
@@ -74,8 +74,8 @@ public interface IEnterpriseService<J extends IEnterpriseService<J>> extends IPr
     /**
      * Stateless variant of {@link #findEnterprisesWithClassification(Mutiny.StatelessSession, IClassification)}.
      */
-    Uni<List<IEnterprise<?, ?>>> findEnterprisesWithClassification(Mutiny.StatelessSession session,
-                                                                   IClassification<?, ?> classification);
+    Uni<List<IEnterprise<?, ?>>> findEnterprisesWithClassification(
+            Mutiny.StatelessSession session, IClassification<?, ?> classification);
 
     /**
      * Retrieves an enterprise by name using a stateless session.
@@ -109,12 +109,17 @@ public interface IEnterpriseService<J extends IEnterpriseService<J>> extends IPr
         for (IMasterSystem<?> system : systems) {
             final IMasterSystem<?> current = system;
             chain = chain.chain(() -> {
-                logProgress("System Loading", "Starting up system " + current.getClass().getName(), 1);
+                logProgress(
+                        "System Loading",
+                        "Starting up system " + current.getClass().getName(),
+                        1);
                 return current.postStartup(session, enterprise);
             });
         }
-        var plugins = new java.util.ArrayList<>(com.guicedee.activitymaster.fsdm.client.services.systems.IMasterPlugin.allPlugins());
-        plugins.sort(java.util.Comparator.comparing((com.guicedee.activitymaster.fsdm.client.services.systems.IMasterPlugin<?> p) -> p.sortOrder())
+        var plugins = new java.util.ArrayList<>(
+                com.guicedee.activitymaster.fsdm.client.services.systems.IMasterPlugin.allPlugins());
+        plugins.sort(java.util.Comparator.comparing(
+                        (com.guicedee.activitymaster.fsdm.client.services.systems.IMasterPlugin<?> p) -> p.sortOrder())
                 .thenComparing(p -> p.getSystemName()));
         for (var plugin : plugins) chain = chain.chain(() -> plugin.postStartup(session, enterprise));
         return chain.invoke(() -> logProgress("System Loading", "Completed Startup of Systems and Plugins", 1));
@@ -142,8 +147,10 @@ public interface IEnterpriseService<J extends IEnterpriseService<J>> extends IPr
     default Uni<UUID> resolveEnterpriseIdByName(Mutiny.StatelessSession session, String enterpriseName) {
         return NameIdCache.getEnterpriseId(session, enterpriseName, (sess, name) -> {
             String sql = "select enterpriseid from dbo.enterprise where enterprisename = :name";
-            return sess.createNativeQuery(sql).setParameter("name", name).getSingleResult()
-                       .map(result -> (UUID) result);
+            return sess.createNativeQuery(sql)
+                    .setParameter("name", name)
+                    .getSingleResult()
+                    .map(result -> (UUID) result);
         });
     }
 
@@ -153,10 +160,8 @@ public interface IEnterpriseService<J extends IEnterpriseService<J>> extends IPr
      * transactions and scoped bootstrap privileges. Retains an existing creator
      * without changing its credentials and does not replay system installation.
      */
-    Uni<IEnterprise<?, ?>> completeAdministratorSetup(Mutiny.StatelessSession session,
-                                                     String enterpriseName,
-                                                     String adminUserName,
-                                                     String adminPassword);
+    Uni<IEnterprise<?, ?>> completeAdministratorSetup(
+            Mutiny.StatelessSession session, String enterpriseName, String adminUserName, String adminPassword);
 
     /**
      * Starts a new enterprise driven from a stateless session.
@@ -174,10 +179,11 @@ public interface IEnterpriseService<J extends IEnterpriseService<J>> extends IPr
      * @param adminPassword  The administrator password
      * @return A Uni emitting the created enterprise
      */
-    Uni<IEnterprise<?, ?>> startNewEnterprise(Mutiny.StatelessSession session,
-                                              String enterpriseName,
-                                              @NotNull String adminUserName,
-                                              @NotNull String adminPassword);
+    Uni<IEnterprise<?, ?>> startNewEnterprise(
+            Mutiny.StatelessSession session,
+            String enterpriseName,
+            @NotNull String adminUserName,
+            @NotNull String adminPassword);
 
     /**
      * Starts a new enterprise with a specific ID, driven from a stateless session.
@@ -190,11 +196,12 @@ public interface IEnterpriseService<J extends IEnterpriseService<J>> extends IPr
      * @return A Uni emitting the created enterprise
      * @see #startNewEnterprise(Mutiny.StatelessSession, String, String, String)
      */
-    Uni<IEnterprise<?, ?>> startNewEnterprise(Mutiny.StatelessSession session,
-                                              String enterpriseName,
-                                              @NotNull String adminUserName,
-                                              @NotNull String adminPassword,
-                                              UUID uuidIdentifier);
+    Uni<IEnterprise<?, ?>> startNewEnterprise(
+            Mutiny.StatelessSession session,
+            String enterpriseName,
+            @NotNull String adminUserName,
+            @NotNull String adminPassword,
+            UUID uuidIdentifier);
 
     /**
      * Creates a new enterprise from an existing enterprise object, driven from a stateless session.

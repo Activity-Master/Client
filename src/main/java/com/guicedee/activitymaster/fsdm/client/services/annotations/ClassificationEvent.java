@@ -10,19 +10,18 @@ import java.lang.annotation.*;
 @Target(ElementType.METHOD)
 @Inherited
 @Documented
-public @interface ClassificationEvent
-{
-	/**
-	 * The action performed on the classification.
-	 *
-	 * @return The event action
-	 */
-	EventAction value();
+public @interface ClassificationEvent {
+    /**
+     * The action performed on the classification.
+     *
+     * @return The event action
+     */
+    EventAction value();
 
-	/**
-	 * The classification name associated with the event.
-	 *
-	 * @return The classification name, defaults to "NoClassification"
-	 */
-	String classificationName() default "NoClassification";
+    /**
+     * The classification name associated with the event.
+     *
+     * @return The classification name, defaults to "NoClassification"
+     */
+    String classificationName() default "NoClassification";
 }

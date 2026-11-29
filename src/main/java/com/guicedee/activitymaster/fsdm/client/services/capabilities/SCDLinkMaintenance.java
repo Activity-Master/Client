@@ -19,30 +19,28 @@ import java.util.UUID;
  * the replacement explicitly before insertion. This avoids enhanced lazy-field update
  * omissions and the current Reactive/ORM module restriction on bulk HQL.</p>
  */
-public final class SCDLinkMaintenance
-{
-    private SCDLinkMaintenance()
-    {
-    }
+public final class SCDLinkMaintenance {
+    private SCDLinkMaintenance() {}
 
     /** A different writer must create a new version even when the stored value is unchanged. */
-    public static boolean unchangedBySameSystem(String storedValue, String newValue,
-                                                UUID lastWriter, UUID writingSystem) {
+    public static boolean unchangedBySameSystem(
+            String storedValue, String newValue, UUID lastWriter, UUID writingSystem) {
         return java.util.Objects.equals(storedValue, newValue == null ? "" : newValue)
                 && java.util.Objects.equals(lastWriter, writingSystem);
     }
 
     /** Initialize a new version before direct stateless insertion, which bypasses builder defaults. */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static Uni<Void> insertReplacement(Mutiny.StatelessSession session,
-                                               IWarehouseRelationshipTable row) {
+    public static Uni<Void> insertReplacement(Mutiny.StatelessSession session, IWarehouseRelationshipTable row) {
         row.setId(UUID.randomUUID());
         OffsetDateTime now = OffsetDateTime.now(java.time.ZoneOffset.UTC);
         if (row.getWarehouseCreatedTimestamp() == null) row.setWarehouseCreatedTimestamp(now);
         if (row.getWarehouseLastUpdatedTimestamp() == null) row.setWarehouseLastUpdatedTimestamp(now);
         if (row.getEffectiveFromDate() == null) row.setEffectiveFromDate(now);
         if (row.getEffectiveToDate() == null)
-            row.setEffectiveToDate(com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderSCD.EndOfTime.atOffset(java.time.ZoneOffset.UTC));
+            row.setEffectiveToDate(
+                    com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderSCD.EndOfTime.atOffset(
+                            java.time.ZoneOffset.UTC));
         return session.insert(row);
     }
 
@@ -50,12 +48,12 @@ public final class SCDLinkMaintenance
      * effectiveToDate, and bulk HQL is unavailable across the current Reactive/ORM JPMS boundary.
      * SQL identifiers come exclusively from the entity's JPA mapping, never caller input. */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static Uni<Integer> retireActiveRow(Mutiny.StatelessSession session,
-                                               Object managedRow,
-                                               UUID rowId,
-                                               IActiveFlag<?, ?> closingFlag,
-                                               OffsetDateTime effectiveTo)
-    {
+    public static Uni<Integer> retireActiveRow(
+            Mutiny.StatelessSession session,
+            Object managedRow,
+            UUID rowId,
+            IActiveFlag<?, ?> closingFlag,
+            OffsetDateTime effectiveTo) {
         IWarehouseRelationshipTable row = (IWarehouseRelationshipTable) managedRow;
         Class<?> entity = managedRow.getClass();
         while (entity != null && !entity.isAnnotationPresent(jakarta.persistence.Table.class))
@@ -76,9 +74,12 @@ public final class SCDLinkMaintenance
         return session.createNativeQuery("update " + qualified + " set ActiveFlagID=:flag,"
                         + "EffectiveToDate=:closed,WarehouseLastUpdatedTimestamp=:closed where "
                         + identifier(idColumn) + "=:id and EnterpriseID=:enterprise")
-                .setParameter("flag", closingFlag.getId()).setParameter("closed", effectiveTo)
-                .setParameter("id", rowId).setParameter("enterprise", row.getEnterpriseID().getId())
-                .executeUpdate().invoke(count -> {
+                .setParameter("flag", closingFlag.getId())
+                .setParameter("closed", effectiveTo)
+                .setParameter("id", rowId)
+                .setParameter("enterprise", row.getEnterpriseID().getId())
+                .executeUpdate()
+                .invoke(count -> {
                     if (count != 1) throw new IllegalStateException("Relationship predecessor unavailable");
                     row.setActiveFlagID(closingFlag);
                     row.setEffectiveToDate(effectiveTo);

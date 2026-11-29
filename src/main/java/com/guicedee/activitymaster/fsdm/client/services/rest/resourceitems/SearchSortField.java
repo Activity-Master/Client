@@ -13,4 +13,3 @@ public enum SearchSortField {
      */
     WAREHOUSE_CREATED_TIMESTAMP
 }
-

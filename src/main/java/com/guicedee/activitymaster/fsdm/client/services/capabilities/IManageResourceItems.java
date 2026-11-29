@@ -44,11 +44,13 @@ public interface IManageResourceItems<J extends IWarehouseBaseTable<J, ?, ? exte
         return className;
     }
 
-    private Class<? extends IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?>> getResourceItemRelationshipClass() {
+    private Class<? extends IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?>>
+            getResourceItemRelationshipClass() {
         String joinTableName = getResourceItemsRelationshipTable();
         try {
             //noinspection unchecked
-            return (Class<? extends IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?>>) Class.forName(joinTableName);
+            return (Class<? extends IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?>>)
+                    Class.forName(joinTableName);
         } catch (ClassNotFoundException e) {
             throw new RuntimeException("Cannot find resourceItem linked class - " + joinTableName, e);
         }
@@ -61,7 +63,13 @@ public interface IManageResourceItems<J extends IWarehouseBaseTable<J, ?, ? exte
      * It doesn't need to return a Uni as it's a synchronous operation.
      */
     @SuppressWarnings("rawtypes")
-    void configureResourceItemAddable(IWarehouseRelationshipTable linkTable, J primary, IResourceItem<?, ?> secondary, IClassification<?, ?> classificationValue, String value, IEnterprise<?, ?> enterprise);
+    void configureResourceItemAddable(
+            IWarehouseRelationshipTable linkTable,
+            J primary,
+            IResourceItem<?, ?> secondary,
+            IClassification<?, ?> classificationValue,
+            String value,
+            IEnterprise<?, ?> enterprise);
 
     // =============================================================================================
     // Stateless (Mutiny.StatelessSession) twins. Reads verbatim; writes use session.insert +
@@ -69,10 +77,18 @@ public interface IManageResourceItems<J extends IWarehouseBaseTable<J, ?, ? exte
     // =============================================================================================
 
     @SuppressWarnings("unchecked")
-    default Uni<IRelationshipValue<J, IResourceItem<?, ?>, ?>> findResourceItem(Mutiny.StatelessSession session, String classification, String searchValue, ISystems<?, ?> system, boolean first, boolean latest, UUID... identityToken) {
-        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> relationshipTable = get(getResourceItemRelationshipClass());
-        IQueryBuilderRelationships<?, ?, J, IResourceItem<?, ?>, java.util.UUID> q
-                = relationshipTable.builder(session)
+    default Uni<IRelationshipValue<J, IResourceItem<?, ?>, ?>> findResourceItem(
+            Mutiny.StatelessSession session,
+            String classification,
+            String searchValue,
+            ISystems<?, ?> system,
+            boolean first,
+            boolean latest,
+            UUID... identityToken) {
+        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> relationshipTable =
+                get(getResourceItemRelationshipClass());
+        IQueryBuilderRelationships<?, ?, J, IResourceItem<?, ?>, java.util.UUID> q = relationshipTable
+                .builder(session)
                 .findLink((J) this, null, null)
                 .inActiveRange()
                 .withClassification(classification, system)
@@ -80,18 +96,31 @@ public interface IManageResourceItems<J extends IWarehouseBaseTable<J, ?, ? exte
                 .inDateRange()
                 .withEnterprise(system.getEnterprise())
                 .canRead(system, identityToken);
-        if (first) { q.setMaxResults(1); }
-        if (latest) { q.orderBy(q.getAttribute("effectiveFromDate")); }
+        if (first) {
+            q.setMaxResults(1);
+        }
+        if (latest) {
+            q.orderBy(q.getAttribute("effectiveFromDate"));
+        }
         return q.get()
-                .onItem().ifNull().failWith(() -> new NoSuchElementException("Resource item not found"))
+                .onItem()
+                .ifNull()
+                .failWith(() -> new NoSuchElementException("Resource item not found"))
                 .map(item -> (IRelationshipValue<J, IResourceItem<?, ?>, ?>) item);
     }
 
     @SuppressWarnings("unchecked")
-    default Uni<List<IRelationshipValue<J, IResourceItem<?, ?>, ?>>> findResourceItemsAll(Mutiny.StatelessSession session, String classification, String searchValue, ISystems<?, ?> system, boolean latest, UUID... identityToken) {
-        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> relationshipTable = get(getResourceItemRelationshipClass());
-        IQueryBuilderRelationships<?, ?, J, IResourceItem<?, ?>, java.util.UUID> q
-                = relationshipTable.builder(session)
+    default Uni<List<IRelationshipValue<J, IResourceItem<?, ?>, ?>>> findResourceItemsAll(
+            Mutiny.StatelessSession session,
+            String classification,
+            String searchValue,
+            ISystems<?, ?> system,
+            boolean latest,
+            UUID... identityToken) {
+        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> relationshipTable =
+                get(getResourceItemRelationshipClass());
+        IQueryBuilderRelationships<?, ?, J, IResourceItem<?, ?>, java.util.UUID> q = relationshipTable
+                .builder(session)
                 .findLink((J) this, null, null)
                 .inActiveRange()
                 .withClassification(classification, system)
@@ -99,15 +128,26 @@ public interface IManageResourceItems<J extends IWarehouseBaseTable<J, ?, ? exte
                 .inDateRange()
                 .withEnterprise(system.getEnterprise())
                 .canRead(system, identityToken);
-        if (latest) { q.orderBy(q.getAttribute("effectiveFromDate")); }
+        if (latest) {
+            q.orderBy(q.getAttribute("effectiveFromDate"));
+        }
         return q.getAll().map(list -> (List<IRelationshipValue<J, IResourceItem<?, ?>, ?>>) list);
     }
 
     @SuppressWarnings("unchecked")
-    default Uni<Long> numberOfResourceItems(Mutiny.StatelessSession session, String classificationValue, String value, ISystems<?, ?> system, UUID... identityToken) {
-        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> relationshipTable = get(getResourceItemRelationshipClass());
-        final String finalClassificationValue = classificationValue == null ? DefaultClassifications.NoClassification.classificationValue() : classificationValue;
-        return relationshipTable.builder(session)
+    default Uni<Long> numberOfResourceItems(
+            Mutiny.StatelessSession session,
+            String classificationValue,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> relationshipTable =
+                get(getResourceItemRelationshipClass());
+        final String finalClassificationValue = classificationValue == null
+                ? DefaultClassifications.NoClassification.classificationValue()
+                : classificationValue;
+        return relationshipTable
+                .builder(session)
                 .findLink((J) this, null, value)
                 .withClassification(finalClassificationValue, system)
                 .inActiveRange()
@@ -116,110 +156,199 @@ public interface IManageResourceItems<J extends IWarehouseBaseTable<J, ?, ? exte
                 .getCount();
     }
 
-    default Uni<Boolean> hasResourceItems(Mutiny.StatelessSession session, String resourceItemName, String searchValue, ISystems<?, ?> system, UUID... identityToken) {
-        return numberOfResourceItems(session, resourceItemName, searchValue, system, identityToken).map(count -> count > 0);
+    default Uni<Boolean> hasResourceItems(
+            Mutiny.StatelessSession session,
+            String resourceItemName,
+            String searchValue,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return numberOfResourceItems(session, resourceItemName, searchValue, system, identityToken)
+                .map(count -> count > 0);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    default Uni<IRelationshipValue<J, IResourceItem<?, ?>, ?>> addResourceItem(Mutiny.StatelessSession session, String classificationName, IResourceItem<?, ?> resourceItem, String value, ISystems<?, ?> system, UUID... identityToken) {
-        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> tableForClassification = get(getResourceItemRelationshipClass());
+    default Uni<IRelationshipValue<J, IResourceItem<?, ?>, ?>> addResourceItem(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            IResourceItem<?, ?> resourceItem,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> tableForClassification =
+                get(getResourceItemRelationshipClass());
         IClassificationService<?> classificationService = get(IClassificationService.class);
-        final String finalClassificationName = Strings.isNullOrEmpty(classificationName) ? DefaultClassifications.NoClassification.toString() : classificationName;
+        final String finalClassificationName = Strings.isNullOrEmpty(classificationName)
+                ? DefaultClassifications.NoClassification.toString()
+                : classificationName;
         final IEnterprise<?, ?> enterprise = system.getEnterprise();
         IActiveFlagService<?> activeFlagSvc = get(IActiveFlagService.class);
         ISecurityTokenService<?> sts = get(ISecurityTokenService.class);
-        return classificationService.find(session, finalClassificationName, system, identityToken)
-                .chain(classification -> activeFlagSvc.getActiveFlag(session, enterprise, identityToken)
+        return classificationService
+                .find(session, finalClassificationName, system, identityToken)
+                .chain(classification -> activeFlagSvc
+                        .getActiveFlag(session, enterprise, identityToken)
                         .chain(activeFlag -> {
                             tableForClassification.setEnterpriseID(enterprise);
                             tableForClassification.setValue(Strings.nullToEmpty(value));
                             tableForClassification.setSystemID(system);
                             tableForClassification.setOriginalSourceSystemID(system.getId());
-                            tableForClassification.setOriginalSourceSystemUniqueID(java.util.UUID.fromString("00000000-0000-0000-0000-000000000000"));
+                            tableForClassification.setOriginalSourceSystemUniqueID(
+                                    java.util.UUID.fromString("00000000-0000-0000-0000-000000000000"));
                             tableForClassification.setEffectiveFromDate(convertToUTCDateTime(RootEntity.getNow()));
                             tableForClassification.setEffectiveToDate(EndOfTime.atOffset(ZoneOffset.UTC));
                             tableForClassification.setActiveFlagID(activeFlag);
                             tableForClassification.setClassificationID(classification);
-                            configureResourceItemAddable(tableForClassification, (J) this, resourceItem, classification, value, enterprise);
-                            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable core =
-                                    (com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable) tableForClassification;
-                            if (tableForClassification.getId() == null) { tableForClassification.setId(java.util.UUID.randomUUID()); }
+                            configureResourceItemAddable(
+                                    tableForClassification, (J) this, resourceItem, classification, value, enterprise);
+                            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable
+                                    core = (com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base
+                                                    .IWarehouseCoreTable)
+                                            tableForClassification;
+                            if (tableForClassification.getId() == null) {
+                                tableForClassification.setId(java.util.UUID.randomUUID());
+                            }
                             return session.insert(tableForClassification)
                                     .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                            .chain(tokens -> core.createDefaultSecurity(session, system, enterprise, activeFlag, tokens, identityToken))
-                                            .onFailure().recoverWithItem(0L))
-                                    .replaceWith((IRelationshipValue<J, IResourceItem<?, ?>, ?>) tableForClassification);
+                                            .chain(tokens -> core.createDefaultSecurity(
+                                                    session, system, enterprise, activeFlag, tokens, identityToken))
+                                            .onFailure()
+                                            .recoverWithItem(0L))
+                                    .replaceWith(
+                                            (IRelationshipValue<J, IResourceItem<?, ?>, ?>) tableForClassification);
                         }));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    default Uni<IRelationshipValue<J, IResourceItem<?, ?>, ?>> addOrReuseResourceItem(Mutiny.StatelessSession session, String classificationValue, IResourceItem<?, ?> resourceItem, String searchValue, ISystems<?, ?> system, UUID... identityToken) {
-        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> tableForClassification = get(getResourceItemRelationshipClass());
-        final String finalClassificationName = Strings.isNullOrEmpty(classificationValue) ? DefaultClassifications.NoClassification.toString() : classificationValue;
-        return tableForClassification.builder(session)
+    default Uni<IRelationshipValue<J, IResourceItem<?, ?>, ?>> addOrReuseResourceItem(
+            Mutiny.StatelessSession session,
+            String classificationValue,
+            IResourceItem<?, ?> resourceItem,
+            String searchValue,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> tableForClassification =
+                get(getResourceItemRelationshipClass());
+        final String finalClassificationName = Strings.isNullOrEmpty(classificationValue)
+                ? DefaultClassifications.NoClassification.toString()
+                : classificationValue;
+        return tableForClassification
+                .builder(session)
                 .findLink((J) this, null, searchValue)
                 .inActiveRange()
                 .withClassification(finalClassificationName, system)
                 .inDateRange()
                 .get()
                 .onFailure(NoResultException.class)
-                .recoverWithUni(() -> (Uni) addResourceItem(session, finalClassificationName, resourceItem, searchValue, system, identityToken))
+                .recoverWithUni(() -> (Uni) addResourceItem(
+                        session, finalClassificationName, resourceItem, searchValue, system, identityToken))
                 .chain(result -> Uni.createFrom().item((IRelationshipValue<J, IResourceItem<?, ?>, ?>) result));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    default Uni<IRelationshipValue<J, IResourceItem<?, ?>, ?>> addOrUpdateResourceItem(Mutiny.StatelessSession session, String classificationValue, IResourceItem<?, ?> resourceItem, String searchValue, String storeValue, ISystems<?, ?> system, UUID... identityToken) {
-        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> tableForClassification = get(getResourceItemRelationshipClass());
+    default Uni<IRelationshipValue<J, IResourceItem<?, ?>, ?>> addOrUpdateResourceItem(
+            Mutiny.StatelessSession session,
+            String classificationValue,
+            IResourceItem<?, ?> resourceItem,
+            String searchValue,
+            String storeValue,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> tableForClassification =
+                get(getResourceItemRelationshipClass());
         IClassificationService<?> classificationService = get(IClassificationService.class);
-        final String finalClassificationName = Strings.isNullOrEmpty(classificationValue) ? DefaultClassifications.NoClassification.toString() : classificationValue;
+        final String finalClassificationName = Strings.isNullOrEmpty(classificationValue)
+                ? DefaultClassifications.NoClassification.toString()
+                : classificationValue;
         final IEnterprise<?, ?> enterprise = system.getEnterprise();
-        return classificationService.find(session, finalClassificationName, system, identityToken)
-                .chain(classification -> tableForClassification.builder(session)
+        return classificationService
+                .find(session, finalClassificationName, system, identityToken)
+                .chain(classification -> tableForClassification
+                        .builder(session)
                         .findLink((J) this, null, searchValue)
                         .inActiveRange()
                         .withClassification(finalClassificationName, system)
                         .inDateRange()
                         .get()
                         .onFailure(NoResultException.class)
-                        .recoverWithUni(() -> (Uni) addResourceItem(session, finalClassificationName, resourceItem, storeValue, system, identityToken))
+                        .recoverWithUni(() -> (Uni) addResourceItem(
+                                session, finalClassificationName, resourceItem, storeValue, system, identityToken))
                         .chain(result -> {
                             IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> existingTable =
-                                    (IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?>) result;
-                            if (SCDLinkMaintenance.unchangedBySameSystem(existingTable.getValue(), storeValue, existingTable.getOriginalSourceSystemID(), system.getId())) {
-                                return Uni.createFrom().item((IRelationshipValue<J, IResourceItem<?, ?>, ?>) existingTable);
+                                    (IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?>)
+                                            result;
+                            if (SCDLinkMaintenance.unchangedBySameSystem(
+                                    existingTable.getValue(),
+                                    storeValue,
+                                    existingTable.getOriginalSourceSystemID(),
+                                    system.getId())) {
+                                return Uni.createFrom()
+                                        .item((IRelationshipValue<J, IResourceItem<?, ?>, ?>) existingTable);
                             }
                             IActiveFlagService<?> flagService = get(IActiveFlagService.class);
                             ISecurityTokenService<?> sts = get(ISecurityTokenService.class);
-                            return flagService.getArchivedFlag(session, enterprise, identityToken)
-                                    .chain(archivedFlag -> SCDLinkMaintenance.retireActiveRow(session, existingTable, existingTable.getId(), archivedFlag, convertToUTCDateTime(RootEntity.getNow())))
+                            return flagService
+                                    .getArchivedFlag(session, enterprise, identityToken)
+                                    .chain(archivedFlag -> SCDLinkMaintenance.retireActiveRow(
+                                            session,
+                                            existingTable,
+                                            existingTable.getId(),
+                                            archivedFlag,
+                                            convertToUTCDateTime(RootEntity.getNow())))
                                     .chain(() -> {
-                                        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?> newTableForClassification = get(getResourceItemRelationshipClass());
+                                        IWarehouseRelationshipTable<?, ?, J, IResourceItem<?, ?>, java.util.UUID, ?>
+                                                newTableForClassification = get(getResourceItemRelationshipClass());
                                         newTableForClassification.setId(null);
-                                        newTableForClassification.setClassificationID(existingTable.getClassificationID());
+                                        newTableForClassification.setClassificationID(
+                                                existingTable.getClassificationID());
                                         newTableForClassification.setSystemID(system);
                                         newTableForClassification.setOriginalSourceSystemID(system.getId());
-                                        newTableForClassification.setOriginalSourceSystemUniqueID(existingTable.getId());
-                                        newTableForClassification.setWarehouseCreatedTimestamp(convertToUTCDateTime(RootEntity.getNow()));
-                                        newTableForClassification.setWarehouseLastUpdatedTimestamp(convertToUTCDateTime(RootEntity.getNow()));
-                                        newTableForClassification.setEffectiveFromDate(convertToUTCDateTime(RootEntity.getNow()));
-                                        newTableForClassification.setEffectiveToDate(EndOfTime.atOffset(ZoneOffset.UTC));
-                                        return flagService.getActiveFlag(session, enterprise, identityToken)
+                                        newTableForClassification.setOriginalSourceSystemUniqueID(
+                                                existingTable.getId());
+                                        newTableForClassification.setWarehouseCreatedTimestamp(
+                                                convertToUTCDateTime(RootEntity.getNow()));
+                                        newTableForClassification.setWarehouseLastUpdatedTimestamp(
+                                                convertToUTCDateTime(RootEntity.getNow()));
+                                        newTableForClassification.setEffectiveFromDate(
+                                                convertToUTCDateTime(RootEntity.getNow()));
+                                        newTableForClassification.setEffectiveToDate(
+                                                EndOfTime.atOffset(ZoneOffset.UTC));
+                                        return flagService
+                                                .getActiveFlag(session, enterprise, identityToken)
                                                 .chain(activeFlag -> {
                                                     newTableForClassification.setActiveFlagID(activeFlag);
-                                                    newTableForClassification.setValue(storeValue == null ? "" : storeValue);
+                                                    newTableForClassification.setValue(
+                                                            storeValue == null ? "" : storeValue);
                                                     newTableForClassification.setEnterpriseID(enterprise);
-                                                    configureResourceItemAddable(newTableForClassification, (J) existingTable.getPrimary(), resourceItem, classification, storeValue, enterprise);
-                                                    com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable core =
-                                                            (com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable) newTableForClassification;
-                                                    return SCDLinkMaintenance.insertReplacement(session, newTableForClassification)
-                                                            .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                                                    .chain(tokens -> core.createDefaultSecurity(session, system, enterprise, activeFlag, tokens, identityToken))
-                                                                    .onFailure().recoverWithItem(0L))
-                                                            .replaceWith((IRelationshipValue<J, IResourceItem<?, ?>, ?>) newTableForClassification);
+                                                    configureResourceItemAddable(
+                                                            newTableForClassification,
+                                                            (J) existingTable.getPrimary(),
+                                                            resourceItem,
+                                                            classification,
+                                                            storeValue,
+                                                            enterprise);
+                                                    com.guicedee.activitymaster.fsdm.client.services.builders.warehouse
+                                                                    .base.IWarehouseCoreTable
+                                                            core = (com.guicedee.activitymaster.fsdm.client.services
+                                                                            .builders.warehouse.base
+                                                                            .IWarehouseCoreTable)
+                                                                    newTableForClassification;
+                                                    return SCDLinkMaintenance.insertReplacement(
+                                                                    session, newTableForClassification)
+                                                            .chain(() -> sts.resolveDefaultGroupFolderTokens(
+                                                                            session, system, identityToken)
+                                                                    .chain(tokens -> core.createDefaultSecurity(
+                                                                            session,
+                                                                            system,
+                                                                            enterprise,
+                                                                            activeFlag,
+                                                                            tokens,
+                                                                            identityToken))
+                                                                    .onFailure()
+                                                                    .recoverWithItem(0L))
+                                                            .replaceWith((IRelationshipValue<J, IResourceItem<?, ?>, ?>)
+                                                                    newTableForClassification);
                                                 });
                                     });
                         }));
     }
-
 }
-

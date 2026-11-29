@@ -7,7 +7,6 @@ import com.guicedee.activitymaster.fsdm.client.services.capabilities.contains.IC
 import java.io.Serializable;
 import java.util.UUID;
 
-
 /**
  * Warehouse table interface for Event entities.
  *
@@ -15,17 +14,14 @@ import java.util.UUID;
  * @param <Q> The query builder type
  */
 public interface IEvent<J extends IEvent<J, Q>, Q extends IEventQueryBuilder<Q, J>>
-		extends IWarehouseBaseTable<J, Q, UUID>,
-		        IManageEventTypes<J>,
-		        IManageAddresses<J>,
-		        IManageArrangements<J>,
-		        IManageClassifications<J>,
-		        IManageGeographies<J>,
-		        IManageInvolvedParties<J>,
-		        IManageProducts<J>,
-		        IManageResourceItems<J>,
-		        IManageRules<J>,
-		        IContainsHierarchy<J,java.util.UUID>
-{
-
-}
+        extends IWarehouseBaseTable<J, Q, UUID>,
+                IManageEventTypes<J>,
+                IManageAddresses<J>,
+                IManageArrangements<J>,
+                IManageClassifications<J>,
+                IManageGeographies<J>,
+                IManageInvolvedParties<J>,
+                IManageProducts<J>,
+                IManageResourceItems<J>,
+                IManageRules<J>,
+                IContainsHierarchy<J, java.util.UUID> {}

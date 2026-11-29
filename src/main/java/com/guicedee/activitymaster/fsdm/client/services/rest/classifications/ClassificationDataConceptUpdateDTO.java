@@ -13,7 +13,10 @@ import java.util.UUID;
  * DTO for updating an existing classification data concept.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class ClassificationDataConceptUpdateDTO {
@@ -24,4 +27,3 @@ public class ClassificationDataConceptUpdateDTO {
     /** Value classification name → resource item UUID operations. */
     public RelationshipUpdateEntry resources;
 }
-

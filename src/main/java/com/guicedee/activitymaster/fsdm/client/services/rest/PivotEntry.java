@@ -9,7 +9,10 @@ import lombok.Setter;
  * A single pivoted relationship entry with its entity reference, stored value, and timestamp.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class PivotEntry {
@@ -17,7 +20,5 @@ public class PivotEntry {
     public String value;
     public String timestamp;
 
-    public PivotEntry() {
-    }
+    public PivotEntry() {}
 }
-

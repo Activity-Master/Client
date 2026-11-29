@@ -17,13 +17,8 @@ import java.util.UUID;
  * @param <Q> The query builder type
  * @param <S> The security table type
  */
-public interface IResourceData<J extends IResourceData<J, Q,S>,
-		Q extends IResourceDataQueryBuilder<Q, J>,
-		S extends IWarehouseSecurityTable<S,?, UUID>
-		>
-		extends IManageClassifications<J>,
-		        IContainsEnterprise<J>,
-						IWarehouseBaseTable<J, Q, UUID>
-{
-
-}
+public interface IResourceData<
+                J extends IResourceData<J, Q, S>,
+                Q extends IResourceDataQueryBuilder<Q, J>,
+                S extends IWarehouseSecurityTable<S, ?, UUID>>
+        extends IManageClassifications<J>, IContainsEnterprise<J>, IWarehouseBaseTable<J, Q, UUID> {}

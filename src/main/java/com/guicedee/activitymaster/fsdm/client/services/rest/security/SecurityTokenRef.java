@@ -12,7 +12,10 @@ import java.util.UUID;
  * varchar identity, its structural name and its type (classification name).
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class SecurityTokenRef {
@@ -25,4 +28,3 @@ public class SecurityTokenRef {
     /** The token type — its classification name, e.g. "UserGroup", "User", "Identity". */
     public String type;
 }
-

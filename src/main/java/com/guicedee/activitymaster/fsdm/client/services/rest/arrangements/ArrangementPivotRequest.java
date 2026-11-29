@@ -15,7 +15,10 @@ import java.util.UUID;
  * Only non-null, non-empty lists will be queried.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class ArrangementPivotRequest {
@@ -26,4 +29,3 @@ public class ArrangementPivotRequest {
     /** Arrangement type names to include (e.g. ["Order", "Invoice"]) */
     public List<String> types;
 }
-

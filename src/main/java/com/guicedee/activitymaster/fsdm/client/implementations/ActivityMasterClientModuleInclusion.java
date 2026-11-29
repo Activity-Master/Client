@@ -9,7 +9,8 @@ import java.util.Set;
 /**
  * Includes the module in the scanner
  */
-public class ActivityMasterClientModuleInclusion implements IGuiceScanModuleInclusions<ActivityMasterClientModuleInclusion> {
+public class ActivityMasterClientModuleInclusion
+        implements IGuiceScanModuleInclusions<ActivityMasterClientModuleInclusion> {
     @Override
     public @NotNull Set<String> includeModules() {
         Set<String> set = new HashSet<>();

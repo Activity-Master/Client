@@ -6,7 +6,6 @@ import com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderNa
 import java.io.Serializable;
 import java.util.UUID;
 
-
 /**
  * Query builder for System entities.
  *
@@ -14,8 +13,4 @@ import java.util.UUID;
  * @param <E> The type of the System entity
  */
 public interface ISystemsQueryBuilder<J extends ISystemsQueryBuilder<J, E>, E extends ISystems<E, J>>
-		extends IQueryBuilderNamesAndDescriptions<J, E, UUID>,
-		        IQueryBuilderClassifications<J,E, UUID>
-{
-
-}
+        extends IQueryBuilderNamesAndDescriptions<J, E, UUID>, IQueryBuilderClassifications<J, E, UUID> {}

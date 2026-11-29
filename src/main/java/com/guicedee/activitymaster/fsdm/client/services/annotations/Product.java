@@ -10,12 +10,11 @@ import java.lang.annotation.*;
 @Target({ElementType.METHOD, ElementType.PARAMETER})
 @Inherited
 @Documented
-public @interface Product
-{
-	/**
-	 * The classification name to assign to the product.
-	 *
-	 * @return The classification name
-	 */
-	String value();
+public @interface Product {
+    /**
+     * The classification name to assign to the product.
+     *
+     * @return The classification name
+     */
+    String value();
 }

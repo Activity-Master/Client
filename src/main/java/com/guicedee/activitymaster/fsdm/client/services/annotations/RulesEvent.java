@@ -10,26 +10,25 @@ import java.lang.annotation.*;
 @Target(ElementType.METHOD)
 @Inherited
 @Documented
-public @interface RulesEvent
-{
-	/**
-	 * The action performed on the rules.
-	 *
-	 * @return The event action
-	 */
-	EventAction value();
+public @interface RulesEvent {
+    /**
+     * The action performed on the rules.
+     *
+     * @return The event action
+     */
+    EventAction value();
 
-	/**
-	 * The type of rule set.
-	 *
-	 * @return The rule set type
-	 */
-	String type();
+    /**
+     * The type of rule set.
+     *
+     * @return The rule set type
+     */
+    String type();
 
-	/**
-	 * The classification name associated with the rules event.
-	 *
-	 * @return The classification name, defaults to "NoClassification"
-	 */
-	String classificationName() default "NoClassification";
+    /**
+     * The classification name associated with the rules event.
+     *
+     * @return The classification name, defaults to "NoClassification"
+     */
+    String classificationName() default "NoClassification";
 }

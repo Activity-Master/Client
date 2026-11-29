@@ -1,6 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base;
 
-//import com.entityassist.services.entities.ISCDEntity;
+// import com.entityassist.services.entities.ISCDEntity;
 
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderDefault;
@@ -27,11 +27,8 @@ import java.util.UUID;
  * @param <I> The identifier type
  */
 public interface IWarehouseBaseTable<
-                                            J extends IWarehouseBaseTable<J, Q, I>,
-                                            Q extends IQueryBuilderDefault<Q, J, I>,
-                                            I extends UUID>
-        extends ISCDEntity<J, Q, I>, Serializable
-{
+                J extends IWarehouseBaseTable<J, Q, I>, Q extends IQueryBuilderDefault<Q, J, I>, I extends UUID>
+        extends ISCDEntity<J, Q, I>, Serializable {
 
     /**
      * Expires the current record with immediate effect, opening a dedicated session.
@@ -41,8 +38,7 @@ public interface IWarehouseBaseTable<
      *
      * @return the expired entity
      */
-    default Uni<J> expire()
-    {
+    default Uni<J> expire() {
         return expire(Duration.ZERO);
     }
 
@@ -55,25 +51,28 @@ public interface IWarehouseBaseTable<
      * @return The expired entity
      */
     @SuppressWarnings("unchecked")
-    default Uni<J> expire(Duration duration)
-    {
+    default Uni<J> expire(Duration duration) {
         J me = (J) this;
         var log = LogManager.getLogger(getClass().getSimpleName());
-        log.debug("🕒 Starting expiration for entity: {} (ID: {}) with duration: {}",
-                        me.getClass().getSimpleName(), me.getId(), duration);
+        log.debug(
+                "🕒 Starting expiration for entity: {} (ID: {}) with duration: {}",
+                me.getClass().getSimpleName(),
+                me.getId(),
+                duration);
 
         Mutiny.SessionFactory sessionFactory = IGuiceContext.get(Mutiny.SessionFactory.class);
 
-        return sessionFactory.openStatelessSession()
-                .chain(session ->
-                        session.withTransaction(tx -> expireInternal(session, duration))
-                        .eventually(session::close)
-                )
+        return sessionFactory
+                .openStatelessSession()
+                .chain(session -> session.withTransaction(tx -> expireInternal(session, duration))
+                        .eventually(session::close))
                 .onFailure()
-                .invoke(err ->
-                        log.warn("❌ Failed to expire entity: {} (ID: {}) - {}",
-                                me.getClass().getSimpleName(), me.getId(), err.getMessage(), err)
-                );
+                .invoke(err -> log.warn(
+                        "❌ Failed to expire entity: {} (ID: {}) - {}",
+                        me.getClass().getSimpleName(),
+                        me.getId(),
+                        err.getMessage(),
+                        err));
     }
 
     /**
@@ -84,12 +83,10 @@ public interface IWarehouseBaseTable<
      * @return The updated entity
      */
     @SuppressWarnings("unchecked")
-    private Uni<J> expireInternal(Mutiny.StatelessSession session, Duration duration)
-    {
+    private Uni<J> expireInternal(Mutiny.StatelessSession session, Duration duration) {
         J me = (J) this;
         var log = LogManager.getLogger(getClass().getSimpleName());
-        var newExpiry = IQueryBuilderSCD
-                .convertToUTCDateTime(com.entityassist.RootEntity.getNow())
+        var newExpiry = IQueryBuilderSCD.convertToUTCDateTime(com.entityassist.RootEntity.getNow())
                 .plus(duration);
 
         me.setEffectiveToDate(newExpiry);
@@ -106,8 +103,7 @@ public interface IWarehouseBaseTable<
      * @param session the active stateless session to use
      * @return the expired entity
      */
-    default Uni<J> expire(Mutiny.StatelessSession session)
-    {
+    default Uni<J> expire(Mutiny.StatelessSession session) {
         return expire(session, Duration.ZERO);
     }
 
@@ -120,11 +116,9 @@ public interface IWarehouseBaseTable<
      * @return the expired entity
      */
     @SuppressWarnings("unchecked")
-    default Uni<J> expire(Mutiny.StatelessSession session, Duration duration)
-    {
+    default Uni<J> expire(Mutiny.StatelessSession session, Duration duration) {
         J me = (J) this;
-        var newExpiry = IQueryBuilderSCD
-                .convertToUTCDateTime(com.entityassist.RootEntity.getNow())
+        var newExpiry = IQueryBuilderSCD.convertToUTCDateTime(com.entityassist.RootEntity.getNow())
                 .plus(duration);
         me.setEffectiveToDate(newExpiry);
         return session.update(me).replaceWith(me);
@@ -135,9 +129,7 @@ public interface IWarehouseBaseTable<
      *
      * @return true if ID is null
      */
-    default boolean isFake()
-    {
+    default boolean isFake() {
         return getId() == null;
     }
-
 }

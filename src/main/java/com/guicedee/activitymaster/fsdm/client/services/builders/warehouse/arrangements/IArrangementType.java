@@ -12,12 +12,8 @@ import java.util.UUID;
  * @param <J> The entity type
  * @param <Q> The query builder type
  */
-public interface IArrangementType<J extends IArrangementType<J, Q>,
-		Q extends IArrangementTypesQueryBuilder<Q, J>>
-		extends IWarehouseBaseTable<J,Q, UUID>,
-		        IContainsNameAndDescription<J>,
-		        IContainsSystem<J>,
-		        IContainsEnterprise<J>
-	
-{
-}
+public interface IArrangementType<J extends IArrangementType<J, Q>, Q extends IArrangementTypesQueryBuilder<Q, J>>
+        extends IWarehouseBaseTable<J, Q, UUID>,
+                IContainsNameAndDescription<J>,
+                IContainsSystem<J>,
+                IContainsEnterprise<J> {}

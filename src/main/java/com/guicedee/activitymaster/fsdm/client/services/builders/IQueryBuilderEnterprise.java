@@ -17,34 +17,28 @@ import static com.entityassist.enumerations.Operand.*;
  * @param <I> The type of the entity identifier
  */
 public interface IQueryBuilderEnterprise<
-		J extends IQueryBuilderEnterprise<J, E, I>,
-		E extends IWarehouseBaseTable<E, J, I>,
-		I extends UUID>
-		extends IQueryBuilderDefault<J, E, I>
-{
-	/**
-	 * Filters by the enterprise associated with the given system.
-	 *
-	 * @param system The system to extract the enterprise from
-	 * @return This builder
-	 */
-	default J withEnterprise(ISystems<?, ?> system)
-	{
-		return withEnterprise(system.getEnterprise());
-	}
+                J extends IQueryBuilderEnterprise<J, E, I>, E extends IWarehouseBaseTable<E, J, I>, I extends UUID>
+        extends IQueryBuilderDefault<J, E, I> {
+    /**
+     * Filters by the enterprise associated with the given system.
+     *
+     * @param system The system to extract the enterprise from
+     * @return This builder
+     */
+    default J withEnterprise(ISystems<?, ?> system) {
+        return withEnterprise(system.getEnterprise());
+    }
 
-	/**
-	 * Filters by the specified enterprise entity.
-	 *
-	 * @param enterprise The enterprise to filter by
-	 * @return This builder
-	 */
-	default J withEnterprise(IEnterprise<?, ?> enterprise)
-	{
-		if (enterprise != null && enterprise.getId() != null)
-		{
-			where(getAttribute("enterpriseID"), Equals, enterprise);
-		}
-		return (J) this;
-	}
+    /**
+     * Filters by the specified enterprise entity.
+     *
+     * @param enterprise The enterprise to filter by
+     * @return This builder
+     */
+    default J withEnterprise(IEnterprise<?, ?> enterprise) {
+        if (enterprise != null && enterprise.getId() != null) {
+            where(getAttribute("enterpriseID"), Equals, enterprise);
+        }
+        return (J) this;
+    }
 }

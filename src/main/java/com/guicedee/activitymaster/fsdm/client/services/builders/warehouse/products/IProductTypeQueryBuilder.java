@@ -7,7 +7,6 @@ import com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderNa
 
 import java.util.UUID;
 
-
 /**
  * Query builder for Product Types.
  *
@@ -15,10 +14,7 @@ import java.util.UUID;
  * @param <E> The type of the product type entity
  */
 public interface IProductTypeQueryBuilder<J extends IProductTypeQueryBuilder<J, E>, E extends IProductType<E, J>>
-		extends IQueryBuilderDefault<J, E, UUID>,
-		        IQueryBuilderFlags<J,E, UUID>,
-		        IQueryBuilderEnterprise<J,E, UUID>,
-		        IQueryBuilderNamesAndDescriptions<J,E, UUID>
-{
-
-}
+        extends IQueryBuilderDefault<J, E, UUID>,
+                IQueryBuilderFlags<J, E, UUID>,
+                IQueryBuilderEnterprise<J, E, UUID>,
+                IQueryBuilderNamesAndDescriptions<J, E, UUID> {}

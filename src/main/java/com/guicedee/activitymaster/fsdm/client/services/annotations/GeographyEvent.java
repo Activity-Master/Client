@@ -10,19 +10,18 @@ import java.lang.annotation.*;
 @Target(ElementType.METHOD)
 @Inherited
 @Documented
-public @interface GeographyEvent
-{
-	/**
-	 * The action performed on the geography.
-	 *
-	 * @return The event action
-	 */
-	EventAction value();
+public @interface GeographyEvent {
+    /**
+     * The action performed on the geography.
+     *
+     * @return The event action
+     */
+    EventAction value();
 
-	/**
-	 * The classification name associated with the geography event.
-	 *
-	 * @return The classification name, defaults to "NoClassification"
-	 */
-	String classificationName() default "NoClassification";
+    /**
+     * The classification name associated with the geography event.
+     *
+     * @return The classification name, defaults to "NoClassification"
+     */
+    String classificationName() default "NoClassification";
 }

@@ -11,8 +11,5 @@ import java.util.UUID;
  * @param <J> The type of the query builder
  * @param <E> The type of the security token entity
  */
-public interface ISecurityTokenQueryBuilder<J extends ISecurityTokenQueryBuilder<J,E>,E extends ISecurityToken<E,J>>
-		extends IQueryBuilderNamesAndDescriptions<J, E, UUID>
-{
-
-}
+public interface ISecurityTokenQueryBuilder<J extends ISecurityTokenQueryBuilder<J, E>, E extends ISecurityToken<E, J>>
+        extends IQueryBuilderNamesAndDescriptions<J, E, UUID> {}

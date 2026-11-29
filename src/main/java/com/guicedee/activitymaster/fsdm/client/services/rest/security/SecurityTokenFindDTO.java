@@ -12,7 +12,10 @@ import java.util.List;
  * {@code securityToken} varchar identity, optionally hydrating its members / member-of relationships.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class SecurityTokenFindDTO {
@@ -23,4 +26,3 @@ public class SecurityTokenFindDTO {
     /** Which relationship categories to include. If empty/null, only the core fields are returned. */
     public List<SecurityTokenDataIncludes> includes;
 }
-

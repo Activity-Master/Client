@@ -11,7 +11,10 @@ import lombok.Setter;
  * Library-managed tokens/folders cannot be updated through this endpoint.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class SecurityTokenUpdateDTO {
@@ -23,4 +26,3 @@ public class SecurityTokenUpdateDTO {
     /** Optional new name (rename). When blank the name is left unchanged. */
     public String newName;
 }
-

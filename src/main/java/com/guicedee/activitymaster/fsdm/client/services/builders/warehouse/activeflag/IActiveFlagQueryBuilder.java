@@ -6,7 +6,6 @@ import com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderNa
 import java.io.Serializable;
 import java.util.UUID;
 
-
 /**
  * Query builder for Active Flag entities.
  *
@@ -14,8 +13,4 @@ import java.util.UUID;
  * @param <E> The type of the Active Flag entity
  */
 public interface IActiveFlagQueryBuilder<Q extends IActiveFlagQueryBuilder<Q, E>, E extends IActiveFlag<E, Q>>
-		extends IQueryBuilderNamesAndDescriptions<Q, E, UUID>,
-		        IQueryBuilderEnterprise<Q,E, UUID>
-{
-
-}
+        extends IQueryBuilderNamesAndDescriptions<Q, E, UUID>, IQueryBuilderEnterprise<Q, E, UUID> {}

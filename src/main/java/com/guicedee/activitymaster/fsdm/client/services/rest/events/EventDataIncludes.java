@@ -10,4 +10,3 @@ public enum EventDataIncludes {
     Arrangements,
     Children
 }
-

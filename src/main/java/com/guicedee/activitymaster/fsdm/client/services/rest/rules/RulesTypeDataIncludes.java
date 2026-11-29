@@ -9,4 +9,3 @@ public enum RulesTypeDataIncludes {
     /** Classification name → resource item UUIDs (specifications, examples, artefacts). */
     Resources
 }
-

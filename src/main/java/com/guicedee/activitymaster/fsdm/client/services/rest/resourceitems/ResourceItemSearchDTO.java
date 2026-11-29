@@ -20,7 +20,10 @@ import java.util.List;
  * latest record (by the chosen sort field).
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class ResourceItemSearchDTO {
@@ -58,4 +61,3 @@ public class ResourceItemSearchDTO {
      */
     public SearchSortField sortField = SearchSortField.WAREHOUSE_CREATED_TIMESTAMP;
 }
-

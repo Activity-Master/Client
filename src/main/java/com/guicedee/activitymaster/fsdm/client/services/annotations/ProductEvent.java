@@ -10,26 +10,25 @@ import java.lang.annotation.*;
 @Target(ElementType.METHOD)
 @Inherited
 @Documented
-public @interface ProductEvent
-{
-	/**
-	 * The action performed on the product.
-	 *
-	 * @return The event action
-	 */
-	EventAction value();
+public @interface ProductEvent {
+    /**
+     * The action performed on the product.
+     *
+     * @return The event action
+     */
+    EventAction value();
 
-	/**
-	 * The type of product.
-	 *
-	 * @return The product type
-	 */
-	String type();
+    /**
+     * The type of product.
+     *
+     * @return The product type
+     */
+    String type();
 
-	/**
-	 * The classification name associated with the product event.
-	 *
-	 * @return The classification name, defaults to "NoClassification"
-	 */
-	String classificationName() default "NoClassification";
+    /**
+     * The classification name associated with the product event.
+     *
+     * @return The classification name, defaults to "NoClassification"
+     */
+    String classificationName() default "NoClassification";
 }

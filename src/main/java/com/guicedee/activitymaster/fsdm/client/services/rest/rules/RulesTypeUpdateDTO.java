@@ -13,7 +13,10 @@ import java.util.UUID;
  * DTO for updating an existing rule type's attributes and relationships.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class RulesTypeUpdateDTO {
@@ -26,4 +29,3 @@ public class RulesTypeUpdateDTO {
     /** Classification name → resource item UUID operations. */
     public RelationshipUpdateEntry resources;
 }
-

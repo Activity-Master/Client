@@ -15,7 +15,10 @@ import java.util.UUID;
  * All string keys are <b>names</b> — classification names, rule type names, child rule names.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class RulesUpdateDTO {
@@ -39,4 +42,3 @@ public class RulesUpdateDTO {
      */
     public EventActionRequest event;
 }
-

@@ -11,8 +11,5 @@ import java.util.UUID;
  * @param <J> The entity type
  * @param <Q> The query builder type
  */
-public interface IInvolvedPartyType<J extends IInvolvedPartyType<J, Q>,
-        Q extends IInvolvedPartyTypeQueryBuilder<Q, J>> extends IWarehouseBaseTable<J, Q, UUID>, IContainsNameAndDescription<J>
-{
-
-}
+public interface IInvolvedPartyType<J extends IInvolvedPartyType<J, Q>, Q extends IInvolvedPartyTypeQueryBuilder<Q, J>>
+        extends IWarehouseBaseTable<J, Q, UUID>, IContainsNameAndDescription<J> {}

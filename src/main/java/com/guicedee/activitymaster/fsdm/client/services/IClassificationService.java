@@ -10,7 +10,6 @@ import org.hibernate.reactive.mutiny.Mutiny;
 
 import java.util.UUID;
 
-
 /**
  * Service interface for managing classifications.
  * Classifications are used to categorize and organize data within the system.
@@ -36,14 +35,15 @@ public interface IClassificationService<J extends IClassificationService<J>> {
      * @param identityToken Optional security identity tokens
      * @return A Uni emitting the created classification
      */
-    Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                      String name,
-                                      String description,
-                                      EnterpriseClassificationDataConcepts concept,
-                                      ISystems<?, ?> system,
-                                      Integer sequenceOrder,
-                                      String parentName,
-                                      UUID... identityToken);
+    Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            String name,
+            String description,
+            EnterpriseClassificationDataConcepts concept,
+            ISystems<?, ?> system,
+            Integer sequenceOrder,
+            String parentName,
+            UUID... identityToken);
 
     /**
      * Creates a new classification using an enum for the name and a description.
@@ -55,11 +55,12 @@ public interface IClassificationService<J extends IClassificationService<J>> {
      * @param identityToken Optional security identity tokens
      * @return A Uni emitting the created classification
      */
-    default Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                              Enum<?> name,
-                                              String description,
-                                              ISystems<?, ?> system,
-                                              UUID... identityToken) {
+    default Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            Enum<?> name,
+            String description,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return create(session, name.toString(), description, system, identityToken);
     }
 
@@ -74,29 +75,33 @@ public interface IClassificationService<J extends IClassificationService<J>> {
      * @param identityToken Optional security identity tokens
      * @return A Uni emitting the created classification
      */
-    default Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                              Enum<?> name,
-                                              String description,
-                                              ISystems<?, ?> system,
-                                              Enum<?> parent,
-                                              UUID... identityToken) {
+    default Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            Enum<?> name,
+            String description,
+            ISystems<?, ?> system,
+            Enum<?> parent,
+            UUID... identityToken) {
         if (parent == null) {
-            return create(session,
-                          name.toString(),
-                          description,
-                          EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
-                          system,
-                          0,
-                          identityToken);
+            return create(
+                    session,
+                    name.toString(),
+                    description,
+                    EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                    system,
+                    0,
+                    identityToken);
         }
-        return create(session, parent.toString(), system, identityToken).chain(classification -> create(session,
-                                                                                                        name.toString(),
-                                                                                                        description,
-                                                                                                        EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
-                                                                                                        system,
-                                                                                                        0,
-                                                                                                        classification,
-                                                                                                        identityToken));
+        return create(session, parent.toString(), system, identityToken)
+                .chain(classification -> create(
+                        session,
+                        name.toString(),
+                        description,
+                        EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                        system,
+                        0,
+                        classification,
+                        identityToken));
     }
 
     /**
@@ -110,23 +115,19 @@ public interface IClassificationService<J extends IClassificationService<J>> {
      * @param identityToken Optional security identity tokens
      * @return A Uni emitting the created classification
      */
-    default Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                              Enum<?> name,
-                                              ISystems<?, ?> system,
-                                              Enum<?> parent,
-                                              EnterpriseClassificationDataConcepts concept,
-                                              UUID... identityToken) {
+    default Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            Enum<?> name,
+            ISystems<?, ?> system,
+            Enum<?> parent,
+            EnterpriseClassificationDataConcepts concept,
+            UUID... identityToken) {
         if (parent == null) {
             return create(session, name.toString(), name.toString(), concept, system, 0, identityToken);
         }
-        return create(session, parent.toString(), system, identityToken).chain(classification -> create(session,
-                                                                                                        name.toString(),
-                                                                                                        name.toString(),
-                                                                                                        concept,
-                                                                                                        system,
-                                                                                                        0,
-                                                                                                        classification,
-                                                                                                        identityToken));
+        return create(session, parent.toString(), system, identityToken)
+                .chain(classification -> create(
+                        session, name.toString(), name.toString(), concept, system, 0, classification, identityToken));
     }
 
     /**
@@ -138,10 +139,8 @@ public interface IClassificationService<J extends IClassificationService<J>> {
      * @param identityToken Optional security identity tokens
      * @return A Uni emitting the created classification
      */
-    Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                      String name,
-                                      ISystems<?, ?> system,
-                                      UUID... identityToken);
+    Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session, String name, ISystems<?, ?> system, UUID... identityToken);
 
     /**
      * Stateless, end-to-end classification create — the write counterpart of the prepped stateless reads.
@@ -157,67 +156,80 @@ public interface IClassificationService<J extends IClassificationService<J>> {
      * @param identityToken Optional security identity tokens
      * @return A Uni emitting the created (or existing) classification
      */
-    Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                      String name,
-                                      String description,
-                                      ISystems<?, ?> system,
-                                      UUID... identityToken);
+    Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            String name,
+            String description,
+            ISystems<?, ?> system,
+            UUID... identityToken);
 
     /**
      * Parent-aware stateless create: inserts (or finds) the classification and, when {@code parent} is
      * supplied, links it under the parent in the hierarchy via the stateless {@code addChild} — all on the
      * {@link Mutiny.StatelessSession}. Idempotent in both the create and the link step.
      */
-    Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                      String name,
-                                      String description,
-                                      ISystems<?, ?> system,
-                                      IClassification<?, ?> parent,
-                                      UUID... identityToken);
+    Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            String name,
+            String description,
+            ISystems<?, ?> system,
+            IClassification<?, ?> parent,
+            UUID... identityToken);
 
     /**
      * Concept-aware stateless create (no parent).
      */
-    Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                      String name,
-                                      String description,
-                                      EnterpriseClassificationDataConcepts concept,
-                                      ISystems<?, ?> system,
-                                      UUID... identityToken);
+    Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            String name,
+            String description,
+            EnterpriseClassificationDataConcepts concept,
+            ISystems<?, ?> system,
+            UUID... identityToken);
 
     /**
      * Concept-aware, parent-aware stateless create — the most general stateless create.
      */
-    Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                      String name,
-                                      String description,
-                                      EnterpriseClassificationDataConcepts concept,
-                                      ISystems<?, ?> system,
-                                      IClassification<?, ?> parent,
-                                      UUID... identityToken);
+    Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            String name,
+            String description,
+            EnterpriseClassificationDataConcepts concept,
+            ISystems<?, ?> system,
+            IClassification<?, ?> parent,
+            UUID... identityToken);
 
     /**
      * Concept-, sequence- and parent-aware stateless create (the fully-general overload).
      */
-    Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                      String name,
-                                      String description,
-                                      EnterpriseClassificationDataConcepts concept,
-                                      ISystems<?, ?> system,
-                                      Integer sequenceNumber,
-                                      IClassification<?, ?> parent,
-                                      UUID... identityToken);
+    Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            String name,
+            String description,
+            EnterpriseClassificationDataConcepts concept,
+            ISystems<?, ?> system,
+            Integer sequenceNumber,
+            IClassification<?, ?> parent,
+            UUID... identityToken);
 
     /** Create a classification in an application-owned named data concept. */
-    Uni<IClassification<?, ?>> createInConcept(Mutiny.StatelessSession session, String name, String description,
-                                               String conceptName, ISystems<?, ?> system, Integer sequenceNumber,
-                                               IClassification<?, ?> parent, UUID... identityToken);
+    Uni<IClassification<?, ?>> createInConcept(
+            Mutiny.StatelessSession session,
+            String name,
+            String description,
+            String conceptName,
+            ISystems<?, ?> system,
+            Integer sequenceNumber,
+            IClassification<?, ?> parent,
+            UUID... identityToken);
 
     /** Find a classification only within the named data concept. */
-    Uni<IClassification<?, ?>> findInConcept(Mutiny.StatelessSession session, String name, String conceptName,
-                                             ISystems<?, ?> system, UUID... identityToken);
-
-
+    Uni<IClassification<?, ?>> findInConcept(
+            Mutiny.StatelessSession session,
+            String name,
+            String conceptName,
+            ISystems<?, ?> system,
+            UUID... identityToken);
 
     /**
      * Stateless opt-in <strong>scope-restricted</strong> classification create — the stateless twin of
@@ -227,44 +239,49 @@ public interface IClassificationService<J extends IClassificationService<J>> {
      * Each create runs on its own stateless unit with pre-resolved references, so multiple records can be
      * provisioned in parallel across independent stateless sessions.
      */
-    Uni<IClassification<?, ?>> createScopeRestricted(Mutiny.StatelessSession session,
-                                                     String name,
-                                                     String description,
-                                                     EnterpriseClassificationDataConcepts conceptName,
-                                                     ISystems<?, ?> system,
-                                                     Integer sequenceNumber,
-                                                     IClassification<?, ?> parent,
-                                                     com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-                                                     UUID... identityToken);
+    Uni<IClassification<?, ?>> createScopeRestricted(
+            Mutiny.StatelessSession session,
+            String name,
+            String description,
+            EnterpriseClassificationDataConcepts conceptName,
+            ISystems<?, ?> system,
+            Integer sequenceNumber,
+            IClassification<?, ?> parent,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            UUID... identityToken);
 
     /**
      * Concept- + sequence-aware stateless create (no parent).
      */
-    default Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                              String name,
-                                              String description,
-                                              EnterpriseClassificationDataConcepts concept,
-                                              ISystems<?, ?> system,
-                                              Integer sequenceNumber,
-                                              UUID... identityToken) {
-        return create(session,
-                      name,
-                      description,
-                      concept,
-                      system,
-                      sequenceNumber,
-                      (IClassification<?, ?>) null,
-                      identityToken);
+    default Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            String name,
+            String description,
+            EnterpriseClassificationDataConcepts concept,
+            ISystems<?, ?> system,
+            Integer sequenceNumber,
+            UUID... identityToken) {
+        return create(
+                session,
+                name,
+                description,
+                concept,
+                system,
+                sequenceNumber,
+                (IClassification<?, ?>) null,
+                identityToken);
     }
 
     /**
      * Enum-name + data-concept stateless create (no parent).
      */
-    default Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                              Enum<?> name,
-                                              EnterpriseClassificationDataConcepts concept,
-                                              ISystems<?, ?> system,
-                                              UUID... identityToken) {
+    default Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            Enum<?> name,
+            EnterpriseClassificationDataConcepts concept,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return create(session, name.toString(), name.toString(), concept, system, identityToken);
     }
 
@@ -273,51 +290,44 @@ public interface IClassificationService<J extends IClassificationService<J>> {
      * then the child is linked beneath it) — mirrors the managed {@code create(Mutiny.StatelessSession, Enum,
      * ISystems, String, …)}.
      */
-    default Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                              Enum<?> name,
-                                              ISystems<?, ?> system,
-                                              String parent,
-                                              UUID... identityToken) {
+    default Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            Enum<?> name,
+            ISystems<?, ?> system,
+            String parent,
+            UUID... identityToken) {
         if (parent == null || parent.isBlank()) {
             return create(session, name.toString(), name.toString(), system, identityToken);
         }
-        return create(session, parent, parent, system, identityToken).chain(parentClassification -> create(session,
-                                                                                                           name.toString(),
-                                                                                                           name.toString(),
-                                                                                                           system,
-                                                                                                           parentClassification,
-                                                                                                           identityToken));
+        return create(session, parent, parent, system, identityToken)
+                .chain(parentClassification ->
+                        create(session, name.toString(), name.toString(), system, parentClassification, identityToken));
     }
 
     /**
      * Enum-name + data-concept stateless create with a parent <em>name</em>.
      */
-    default Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                              String name,
-                                              String description,
-                                              EnterpriseClassificationDataConcepts concept,
-                                              ISystems<?, ?> system,
-                                              String parent,
-                                              UUID... identityToken) {
+    default Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            String name,
+            String description,
+            EnterpriseClassificationDataConcepts concept,
+            ISystems<?, ?> system,
+            String parent,
+            UUID... identityToken) {
         if (parent == null || parent.isBlank()) {
             return create(session, name, description, concept, system, identityToken);
         }
-        return create(session, parent, parent, system, identityToken).chain(parentClassification -> create(session,
-                                                                                                           name,
-                                                                                                           description,
-                                                                                                           concept,
-                                                                                                           system,
-                                                                                                           parentClassification,
-                                                                                                           identityToken));
+        return create(session, parent, parent, system, identityToken)
+                .chain(parentClassification ->
+                        create(session, name, description, concept, system, parentClassification, identityToken));
     }
 
     /**
      * Enum-name stateless create (no parent).
      */
-    default Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                              Enum<?> name,
-                                              ISystems<?, ?> system,
-                                              UUID... identityToken) {
+    default Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session, Enum<?> name, ISystems<?, ?> system, UUID... identityToken) {
         return create(session, name.toString(), name.toString(), system, identityToken);
     }
 
@@ -325,24 +335,18 @@ public interface IClassificationService<J extends IClassificationService<J>> {
      * Enum-name stateless create with an enum parent — resolves/creates the parent first, then creates the
      * child linked beneath it (mirrors the managed {@code create(Mutiny.StatelessSession, Enum, ISystems, Enum, …)}).
      */
-    default Uni<IClassification<?, ?>> create(Mutiny.StatelessSession session,
-                                              Enum<?> name,
-                                              ISystems<?, ?> system,
-                                              Enum<?> parent,
-                                              UUID... identityToken) {
+    default Uni<IClassification<?, ?>> create(
+            Mutiny.StatelessSession session,
+            Enum<?> name,
+            ISystems<?, ?> system,
+            Enum<?> parent,
+            UUID... identityToken) {
         if (parent == null) {
             return create(session, name.toString(), name.toString(), system, identityToken);
         }
-        return create(session,
-                      parent.toString(),
-                      parent.toString(),
-                      system,
-                      identityToken).chain(parentClassification -> create(session,
-                                                                          name.toString(),
-                                                                          name.toString(),
-                                                                          system,
-                                                                          parentClassification,
-                                                                          identityToken));
+        return create(session, parent.toString(), parent.toString(), system, identityToken)
+                .chain(parentClassification ->
+                        create(session, name.toString(), name.toString(), system, parentClassification, identityToken));
     }
 
     /**
@@ -355,11 +359,12 @@ public interface IClassificationService<J extends IClassificationService<J>> {
      * @param identityToken Optional security identity tokens
      * @return A Uni emitting the found classification
      */
-    default Uni<IClassification<?, ?>> find(Mutiny.StatelessSession session,
-                                            Enum<?> name,
-                                            EnterpriseClassificationDataConcepts concept,
-                                            ISystems<?, ?> system,
-                                            UUID... identityToken) {
+    default Uni<IClassification<?, ?>> find(
+            Mutiny.StatelessSession session,
+            Enum<?> name,
+            EnterpriseClassificationDataConcepts concept,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return find(session, name.toString(), concept, system, identityToken);
     }
 
@@ -378,15 +383,18 @@ public interface IClassificationService<J extends IClassificationService<J>> {
      * @param identityToken Optional security identity tokens
      * @return A Uni emitting the prepped, detached classification
      */
-    Uni<IClassification<?, ?>> find(Mutiny.StatelessSession session,
-                                    String name,
-                                    ISystems<?, ?> system,
-                                    UUID... identityToken);
+    Uni<IClassification<?, ?>> find(
+            Mutiny.StatelessSession session, String name, ISystems<?, ?> system, UUID... identityToken);
 
     /** Find a concept-scoped classification or create it with the supplied identity. */
-    Uni<IClassification<?, ?>> createWithId(Mutiny.StatelessSession session, String name, String description,
-            EnterpriseClassificationDataConcepts concept, ISystems<?, ?> system, UUID id, UUID... identityToken);
-
+    Uni<IClassification<?, ?>> createWithId(
+            Mutiny.StatelessSession session,
+            String name,
+            String description,
+            EnterpriseClassificationDataConcepts concept,
+            ISystems<?, ?> system,
+            UUID id,
+            UUID... identityToken);
 
     /**
      * Stateless ID lookup for prepped, detached classifications.
@@ -399,62 +407,53 @@ public interface IClassificationService<J extends IClassificationService<J>> {
      * @param identityToken Optional security identity tokens
      * @return A Uni emitting the prepped, detached classification
      */
-    Uni<IClassification<?, ?>> find(Mutiny.StatelessSession session,
-                                    UUID id,
-                                    ISystems<?, ?> system,
-                                    UUID... identityToken);
+    Uni<IClassification<?, ?>> find(
+            Mutiny.StatelessSession session, UUID id, ISystems<?, ?> system, UUID... identityToken);
 
     /**
      * Stateless ID lookup when the caller does not already have a system reference.
      */
-    default Uni<IClassification<?, ?>> find(Mutiny.StatelessSession session,
-                                            UUID id,
-                                            UUID... identityToken) {
+    default Uni<IClassification<?, ?>> find(Mutiny.StatelessSession session, UUID id, UUID... identityToken) {
         return find(session, id, null, identityToken);
     }
 
     /**
      * Enum-name convenience over {@link #find(Mutiny.StatelessSession, String, ISystems, UUID...)}.
      */
-    default Uni<IClassification<?, ?>> find(Mutiny.StatelessSession session,
-                                            Enum<?> name,
-                                            ISystems<?, ?> system,
-                                            UUID... identityToken) {
+    default Uni<IClassification<?, ?>> find(
+            Mutiny.StatelessSession session, Enum<?> name, ISystems<?, ?> system, UUID... identityToken) {
         return find(session, name.toString(), system, identityToken);
     }
 
     /**
      * Concept-aware stateless find (concept narrows the lookup; name is the primary key).
      */
-    default Uni<IClassification<?, ?>> find(Mutiny.StatelessSession session,
-                                            String name,
-                                            EnterpriseClassificationDataConcepts concept,
-                                            ISystems<?, ?> system,
-                                            UUID... identityToken) {
+    default Uni<IClassification<?, ?>> find(
+            Mutiny.StatelessSession session,
+            String name,
+            EnterpriseClassificationDataConcepts concept,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return find(session, name, system, identityToken);
     }
 
     /**
      * Stateless prepped variant of {@link #getHierarchyType(Mutiny.StatelessSession, ISystems, UUID...)}.
      */
-    Uni<IClassification<?, ?>> getHierarchyType(Mutiny.StatelessSession session,
-                                                ISystems<?, ?> system,
-                                                UUID... identityToken);
+    Uni<IClassification<?, ?>> getHierarchyType(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken);
 
     /**
      * Stateless prepped variant of {@link #getNoClassification(Mutiny.StatelessSession, ISystems, UUID...)}.
      */
-    Uni<IClassification<?, ?>> getNoClassification(Mutiny.StatelessSession session,
-                                                   ISystems<?, ?> system,
-                                                   UUID... identityToken);
+    Uni<IClassification<?, ?>> getNoClassification(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken);
 
     /**
      * Stateless prepped variant of {@link #getIdentityType(Mutiny.StatelessSession, ISystems, UUID...)}.
      */
-    Uni<IClassification<?, ?>> getIdentityType(Mutiny.StatelessSession session,
-                                               ISystems<?, ?> system,
-                                               UUID... identityToken);
-
+    Uni<IClassification<?, ?>> getIdentityType(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken);
 
     /**
      * Stateless variant of {@link #resolveClassificationIdByName(Mutiny.StatelessSession, UUID, UUID, UUID, String)}.
@@ -465,12 +464,12 @@ public interface IClassificationService<J extends IClassificationService<J>> {
      * {@link com.guicedee.activitymaster.fsdm.client.services.cache.NameIdCache} key space as the managed
      * resolver, so a value cached by either path is reused by both.
      */
-    default Uni<UUID> resolveClassificationIdByName(Mutiny.StatelessSession session,
-                                                    UUID enterpriseId,
-                                                    UUID systemId,
-                                                    UUID conceptId,
-                                                    String classificationName) {
+    default Uni<UUID> resolveClassificationIdByName(
+            Mutiny.StatelessSession session,
+            UUID enterpriseId,
+            UUID systemId,
+            UUID conceptId,
+            String classificationName) {
         return null;
     }
-
 }

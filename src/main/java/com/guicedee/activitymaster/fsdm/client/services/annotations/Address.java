@@ -10,12 +10,11 @@ import java.lang.annotation.*;
 @Target({ElementType.METHOD, ElementType.PARAMETER})
 @Inherited
 @Documented
-public @interface Address
-{
-	/**
-	 * The classification name to assign to the address.
-	 *
-	 * @return The classification name
-	 */
-	String value();
+public @interface Address {
+    /**
+     * The classification name to assign to the address.
+     *
+     * @return The classification name
+     */
+    String value();
 }

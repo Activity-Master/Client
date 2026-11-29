@@ -7,16 +7,14 @@ import jakarta.validation.ValidationException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-
 /**
  * Domain for any given valid phone number on a global scale
  */
-
-public class PhoneNumberDTO
-{
-    private static final String GenericPhoneNumberRegex = "[\\+]?([0-9]{2})?([0| ])?((\\d{2,3}))[\\)]?[\\-|\\/| ]?(\\d{3})[\\-|\\/| ]?(\\d{4})";
+public class PhoneNumberDTO {
+    private static final String GenericPhoneNumberRegex =
+            "[\\+]?([0-9]{2})?([0| ])?((\\d{2,3}))[\\)]?[\\-|\\/| ]?(\\d{3})[\\-|\\/| ]?(\\d{4})";
     public static final Pattern GenericPhoneNumberPattern = Pattern.compile(GenericPhoneNumberRegex);
-    
+
     private String countryCode;
     private String spacialCode;
     private String providerCode;
@@ -26,7 +24,7 @@ public class PhoneNumberDTO
     private String identifer;
 
     private String extension;
-    
+
     private String value;
 
     public PhoneNumberDTO() {
@@ -37,8 +35,7 @@ public class PhoneNumberDTO
         assignNumber(value);
     }
 
-    public static PhoneNumberDTO fromString(String value) throws ValidationException
-    {
+    public static PhoneNumberDTO fromString(String value) throws ValidationException {
         PhoneNumberDTO dto = new PhoneNumberDTO();
         dto.assignNumber(value);
         return dto;
@@ -46,8 +43,8 @@ public class PhoneNumberDTO
 
     public PhoneNumberDTO assignNumber(String value) throws ValidationException {
         this.value = value;
-            Matcher matcher = getPattern().matcher(value);
-            match(matcher);
+        Matcher matcher = getPattern().matcher(value);
+        match(matcher);
         return this;
     }
 
@@ -68,129 +65,107 @@ public class PhoneNumberDTO
             if (providerC == null) {
                 providerC = "";
             }
-            providerCode = Strings.padStart(providerC, 3, '0')
-                    .replace("\\(", "")
-                    .replace("\\)", "");
+            providerCode =
+                    Strings.padStart(providerC, 3, '0').replace("\\(", "").replace("\\)", "");
             providerSpacialCode = matcher.group(4);
             areaCode = matcher.group(5);
             identifer = matcher.group(6);
 
-            if (spacialCode == null || spacialCode.trim()
-                    .isEmpty()) {
+            if (spacialCode == null || spacialCode.trim().isEmpty()) {
                 spacialCode = "0";
             }
-            if (providerCodeTwice == null || providerCodeTwice.trim()
-                    .isEmpty()) {
+            if (providerCodeTwice == null || providerCodeTwice.trim().isEmpty()) {
                 providerCodeTwice = providerCode;
             }
-            if (countryCode == null || countryCode.trim()
-                    .isEmpty()) {
+            if (countryCode == null || countryCode.trim().isEmpty()) {
                 countryCode = "27";
             }
         } else {
             throw new ValidationException("The value in the matcher is not a phone number of any identifyable kind.");
         }
     }
-    
-    public String getCountryCode()
-    {
+
+    public String getCountryCode() {
         return countryCode;
     }
-    
-    public PhoneNumberDTO setCountryCode(String countryCode)
-    {
+
+    public PhoneNumberDTO setCountryCode(String countryCode) {
         this.countryCode = countryCode;
         return this;
     }
-    
-    public String getSpacialCode()
-    {
+
+    public String getSpacialCode() {
         return spacialCode;
     }
-    
-    public PhoneNumberDTO setSpacialCode(String spacialCode)
-    {
+
+    public PhoneNumberDTO setSpacialCode(String spacialCode) {
         this.spacialCode = spacialCode;
         return this;
     }
-    
-    public String getProviderCode()
-    {
+
+    public String getProviderCode() {
         return providerCode;
     }
-    
-    public PhoneNumberDTO setProviderCode(String providerCode)
-    {
+
+    public PhoneNumberDTO setProviderCode(String providerCode) {
         this.providerCode = providerCode;
         return this;
     }
-    
-    public String getProviderSpacialCode()
-    {
+
+    public String getProviderSpacialCode() {
         return providerSpacialCode;
     }
-    
-    public PhoneNumberDTO setProviderSpacialCode(String providerSpacialCode)
-    {
+
+    public PhoneNumberDTO setProviderSpacialCode(String providerSpacialCode) {
         this.providerSpacialCode = providerSpacialCode;
         return this;
     }
-    
-    public String getProviderCodeTwice()
-    {
+
+    public String getProviderCodeTwice() {
         return providerCodeTwice;
     }
-    
-    public PhoneNumberDTO setProviderCodeTwice(String providerCodeTwice)
-    {
+
+    public PhoneNumberDTO setProviderCodeTwice(String providerCodeTwice) {
         this.providerCodeTwice = providerCodeTwice;
         return this;
     }
-    
-    public String getAreaCode()
-    {
+
+    public String getAreaCode() {
         return areaCode;
     }
-    
-    public PhoneNumberDTO setAreaCode(String areaCode)
-    {
+
+    public PhoneNumberDTO setAreaCode(String areaCode) {
         this.areaCode = areaCode;
         return this;
     }
-    
-    public String getIdentifer()
-    {
+
+    public String getIdentifer() {
         return identifer;
     }
-    
-    public PhoneNumberDTO setIdentifer(String identifer)
-    {
+
+    public PhoneNumberDTO setIdentifer(String identifer) {
         this.identifer = identifer;
         return this;
     }
-    
-    public String getExtension()
-    {
+
+    public String getExtension() {
         return extension;
     }
-    
-    public PhoneNumberDTO setExtension(String extension)
-    {
+
+    public PhoneNumberDTO setExtension(String extension) {
         this.extension = extension;
         return this;
     }
-    
-    public String getValue()
-    {
+
+    public String getValue() {
         return value;
     }
-    
-    public PhoneNumberDTO setValue(String value)
-    {
+
+    public PhoneNumberDTO setValue(String value) {
         this.value = value;
         return this;
     }
-    
+
     /**
      * Returns the phone number in the format of 270812345678
      *
@@ -199,7 +174,11 @@ public class PhoneNumberDTO
     @JsonValue
     public String getCompleteNumber() {
         if (value != null) {
-            return getCountryCode() + getSpacialCode() + getProviderCode().substring(1) + getAreaCode() + getIdentifer();
+            return getCountryCode()
+                    + getSpacialCode()
+                    + getProviderCode().substring(1)
+                    + getAreaCode()
+                    + getIdentifer();
         }
         return "";
     }
@@ -214,9 +193,7 @@ public class PhoneNumberDTO
     }
 
     @Override
-	public String toString() {
+    public String toString() {
         return getCompleteNumber();
     }
-
-
 }

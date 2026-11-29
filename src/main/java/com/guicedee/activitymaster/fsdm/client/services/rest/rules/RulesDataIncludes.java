@@ -15,4 +15,3 @@ public enum RulesDataIncludes {
     /** Child rule names → hierarchy values (rule-to-rule composition). */
     Children
 }
-

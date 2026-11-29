@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-
 /**
  * Service interface for managing classification data concepts.
  * Data concepts provide high-level grouping and meaning for classifications.
@@ -40,33 +39,54 @@ public interface IClassificationDataConceptService<J extends IClassificationData
     // =============================================================================================
 
     /** Stateless prepped variant of {@link #find(Mutiny.StatelessSession, EnterpriseClassificationDataConcepts, ISystems, UUID...)} (by name). */
-    Uni<IClassificationDataConcept<?, ?>> find(Mutiny.StatelessSession session, String name, ISystems<?, ?> system, UUID... identityToken);
+    Uni<IClassificationDataConcept<?, ?>> find(
+            Mutiny.StatelessSession session, String name, ISystems<?, ?> system, UUID... identityToken);
 
     /** Enum-name stateless variant of {@link #find(Mutiny.StatelessSession, String, ISystems, UUID...)}. */
-    default Uni<IClassificationDataConcept<?, ?>> find(Mutiny.StatelessSession session, EnterpriseClassificationDataConcepts name, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<IClassificationDataConcept<?, ?>> find(
+            Mutiny.StatelessSession session,
+            EnterpriseClassificationDataConcepts name,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return find(session, name.classificationValue(), system, identityToken);
     }
 
     /** Stateless find-or-create variant of {@link #createDataConcept(Mutiny.StatelessSession, EnterpriseClassificationDataConcepts, String, ISystems, UUID...)}. */
-    Uni<IClassificationDataConcept<?, ?>> createDataConcept(Mutiny.StatelessSession session, EnterpriseClassificationDataConcepts name,
-                                                            String description, ISystems<?, ?> system, UUID... identityToken);
+    Uni<IClassificationDataConcept<?, ?>> createDataConcept(
+            Mutiny.StatelessSession session,
+            EnterpriseClassificationDataConcepts name,
+            String description,
+            ISystems<?, ?> system,
+            UUID... identityToken);
 
     /** Find or create an application-owned concept without adding it to the internal FSDM enum. */
-    Uni<IClassificationDataConcept<?, ?>> createNamedDataConcept(Mutiny.StatelessSession session, String name,
-                                                                 String description, ISystems<?, ?> system, UUID... identityToken);
+    Uni<IClassificationDataConcept<?, ?>> createNamedDataConcept(
+            Mutiny.StatelessSession session,
+            String name,
+            String description,
+            ISystems<?, ?> system,
+            UUID... identityToken);
 
     /** Stateless variant of {@link #getGlobalConcept(Mutiny.StatelessSession, ISystems, UUID...)}. */
-    default Uni<IClassificationDataConcept<?, ?>> getGlobalConcept(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
-        return find(session, EnterpriseClassificationDataConcepts.GlobalClassificationsDataConceptName, system, identityToken);
+    default Uni<IClassificationDataConcept<?, ?>> getGlobalConcept(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+        return find(
+                session,
+                EnterpriseClassificationDataConcepts.GlobalClassificationsDataConceptName,
+                system,
+                identityToken);
     }
 
     /** Stateless variant of {@link #getNoConcept(Mutiny.StatelessSession, ISystems, UUID...)}. */
-    default Uni<IClassificationDataConcept<?, ?>> getNoConcept(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
-        return find(session, EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, system, identityToken);
+    default Uni<IClassificationDataConcept<?, ?>> getNoConcept(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+        return find(
+                session, EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, system, identityToken);
     }
 
     /** Stateless variant of {@link #getSecurityHierarchyConcept(Mutiny.StatelessSession, ISystems, UUID...)}. */
-    default Uni<IClassificationDataConcept<?, ?>> getSecurityHierarchyConcept(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<IClassificationDataConcept<?, ?>> getSecurityHierarchyConcept(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
         return find(session, EnterpriseClassificationDataConcepts.SecurityTokenXSecurityToken, system, identityToken);
     }
 }

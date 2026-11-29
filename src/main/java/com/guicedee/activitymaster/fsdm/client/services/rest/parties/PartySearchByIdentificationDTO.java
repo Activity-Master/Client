@@ -19,7 +19,10 @@ import java.util.List;
  * to control which relationship types are returned per result.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class PartySearchByIdentificationDTO {
@@ -42,4 +45,3 @@ public class PartySearchByIdentificationDTO {
      */
     public Integer maxResults;
 }
-

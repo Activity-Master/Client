@@ -12,10 +12,5 @@ import java.util.UUID;
  * @param <J> The entity type
  * @param <Q> The query builder type
  */
-public interface IEventType<J extends IEventType<J, Q>,
-		Q extends IEventTypeQueryBuilder<Q, J>>
-		extends IWarehouseBaseTable<J, Q, UUID>,
-		        IContainsNameAndDescription<J>
-{
-
-}
+public interface IEventType<J extends IEventType<J, Q>, Q extends IEventTypeQueryBuilder<Q, J>>
+        extends IWarehouseBaseTable<J, Q, UUID>, IContainsNameAndDescription<J> {}

@@ -9,4 +9,3 @@ public enum SecurityTokenDataIncludes {
     /** Groups/folders this token belongs to (direct parents). */
     MemberOf
 }
-

@@ -14,11 +14,8 @@ import java.util.UUID;
  * @param <Q> The query builder type
  * @param <I> The identifier type
  */
-public interface IWarehouseNameAndDescriptionTable<J extends IWarehouseNameAndDescriptionTable<J, Q, I>,
-		Q extends IQueryBuilderClassifications<Q, J, I>,
-		I extends UUID>
-		extends IWarehouseBaseTable<J, Q, I>,
-		        IContainsNameAndDescription<J>
-{
-
-}
+public interface IWarehouseNameAndDescriptionTable<
+                J extends IWarehouseNameAndDescriptionTable<J, Q, I>,
+                Q extends IQueryBuilderClassifications<Q, J, I>,
+                I extends UUID>
+        extends IWarehouseBaseTable<J, Q, I>, IContainsNameAndDescription<J> {}

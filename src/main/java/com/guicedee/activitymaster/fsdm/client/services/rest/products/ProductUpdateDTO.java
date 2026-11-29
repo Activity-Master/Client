@@ -15,7 +15,10 @@ import java.util.UUID;
  * All string keys are <b>names</b> — classification names, product type names, etc.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class ProductUpdateDTO {
@@ -33,4 +36,3 @@ public class ProductUpdateDTO {
      */
     public EventActionRequest event;
 }
-

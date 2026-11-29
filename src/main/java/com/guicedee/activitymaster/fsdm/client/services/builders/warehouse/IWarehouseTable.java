@@ -16,13 +16,8 @@ import java.util.UUID;
  * @param <S> The security table type
  */
 public interface IWarehouseTable<
-		J extends IWarehouseTable<J, Q, I, S>,
-		Q extends IQueryBuilderDefault<Q, J, I>,
-		I extends UUID,
-		S extends IWarehouseSecurityTable<S, ?, I>
-		>
-		extends IWarehouseCoreTable<J, Q, I, S>, Serializable,
-		        IContainsRowRecordInformation<J>
-{
-
-}
+                J extends IWarehouseTable<J, Q, I, S>,
+                Q extends IQueryBuilderDefault<Q, J, I>,
+                I extends UUID,
+                S extends IWarehouseSecurityTable<S, ?, I>>
+        extends IWarehouseCoreTable<J, Q, I, S>, Serializable, IContainsRowRecordInformation<J> {}

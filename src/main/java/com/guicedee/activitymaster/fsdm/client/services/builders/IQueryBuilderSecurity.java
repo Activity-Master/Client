@@ -10,7 +10,6 @@ import java.io.Serializable;
 import java.util.UUID;
 import java.util.logging.Logger;
 
-
 /**
  * Query builder interface for entities with row-level security.
  * Security is enforced when enabled in {@link ActivityMasterConfiguration}.
@@ -19,9 +18,8 @@ import java.util.logging.Logger;
  * @param <E> The type of the warehouse entity
  * @param <I> The type of the entity identifier
  */
-public interface IQueryBuilderSecurity<J extends IQueryBuilderSecurity<J, E, I>,
-        E extends IWarehouseBaseTable<E, J, I>,
-        I extends UUID>
+public interface IQueryBuilderSecurity<
+                J extends IQueryBuilderSecurity<J, E, I>, E extends IWarehouseBaseTable<E, J, I>, I extends UUID>
         extends IQueryBuilderDefault<J, E, I> {
 
     /**
@@ -86,5 +84,4 @@ public interface IQueryBuilderSecurity<J extends IQueryBuilderSecurity<J, E, I>,
         // recursive query). Use readableIds(...) + IQueryBuilderDefault#canRead(Collection<UUID>) for the trim.
         return (J) this;
     }
-
 }

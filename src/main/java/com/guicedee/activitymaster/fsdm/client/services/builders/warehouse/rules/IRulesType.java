@@ -8,19 +8,14 @@ import com.guicedee.activitymaster.fsdm.client.services.capabilities.contains.IC
 import java.io.Serializable;
 import java.util.UUID;
 
-
 /**
  * Interface for Rules Type entities in the warehouse.
  *
  * @param <J> The entity type
  * @param <Q> The query builder type
  */
-public interface IRulesType<J extends IRulesType<J, Q>,
-		Q extends IRuleTypeQueryBuilder<Q, J>>
-		extends IWarehouseBaseTable<J, Q, UUID>,
-		        IManageClassifications<J>,
-		        IManageResourceItems<J>,
-		        IContainsNameAndDescription<J>
-{
-
-}
+public interface IRulesType<J extends IRulesType<J, Q>, Q extends IRuleTypeQueryBuilder<Q, J>>
+        extends IWarehouseBaseTable<J, Q, UUID>,
+                IManageClassifications<J>,
+                IManageResourceItems<J>,
+                IContainsNameAndDescription<J> {}

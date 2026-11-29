@@ -10,12 +10,11 @@ import java.lang.annotation.*;
 @Target({ElementType.METHOD, ElementType.PARAMETER})
 @Inherited
 @Documented
-public @interface Party
-{
-	/**
-	 * The classification name to assign to the involved party.
-	 *
-	 * @return The classification name
-	 */
-	String value();
+public @interface Party {
+    /**
+     * The classification name to assign to the involved party.
+     *
+     * @return The classification name
+     */
+    String value();
 }

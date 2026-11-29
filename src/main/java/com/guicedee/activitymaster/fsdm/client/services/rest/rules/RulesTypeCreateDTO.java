@@ -9,7 +9,10 @@ import lombok.Setter;
 import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class RulesTypeCreateDTO {
@@ -23,4 +26,3 @@ public class RulesTypeCreateDTO {
     /** Optional supporting resource items. Key = classification name, Value = resource item UUID string. */
     public Map<String, String> resources;
 }
-

@@ -15,54 +15,47 @@ import java.io.IOException;
 import java.util.UUID;
 
 @Log4j2
-public class InvolvedPartyTypeDeserializer extends ValueDeserializer<IInvolvedPartyType<?, ?>>
-{
+public class InvolvedPartyTypeDeserializer extends ValueDeserializer<IInvolvedPartyType<?, ?>> {
     @Override
-    public IInvolvedPartyType<?, ?> deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException
-    {
+    public IInvolvedPartyType<?, ?> deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException {
         String value = p.getValueAsString();
 
-        if (value == null || value.isBlank())
-        {
+        if (value == null || value.isBlank()) {
             log.debug("InvolvedPartyTypeDeserializer: Received blank or null input");
             return null;
         }
 
-        if (!value.startsWith("{"))
-        {
+        if (!value.startsWith("{")) {
             log.debug("InvolvedPartyTypeDeserializer: Resolving UUID reference: {}", value);
 
             Mutiny.SessionFactory factory = IGuiceContext.get(Mutiny.SessionFactory.class);
             UUID uuid = UUID.fromString(value);
 
-            try
-            {
+            try {
                 return factory.openStatelessSession()
                         .chain(session -> session.withTransaction(tx -> {
-                            log.debug("InvolvedPartyTypeDeserializer: Opened transaction for UUID {}", uuid);
-                            IInvolvedPartyService<?> service = IGuiceContext.get(IInvolvedPartyService.class);
-                            return service.findType(session, uuid)
-                                    .invoke(entity -> log.debug("InvolvedPartyTypeDeserializer: Found entity for UUID {} - {}", uuid, entity));
-                        }).eventually(session::close))
-                .await().atMost(java.time.Duration.ofSeconds(50));
-            }
-            catch (Exception e)
-            {
+                                    log.debug("InvolvedPartyTypeDeserializer: Opened transaction for UUID {}", uuid);
+                                    IInvolvedPartyService<?> service = IGuiceContext.get(IInvolvedPartyService.class);
+                                    return service.findType(session, uuid)
+                                            .invoke(entity -> log.debug(
+                                                    "InvolvedPartyTypeDeserializer: Found entity for UUID {} - {}",
+                                                    uuid,
+                                                    entity));
+                                })
+                                .eventually(session::close))
+                        .await()
+                        .atMost(java.time.Duration.ofSeconds(50));
+            } catch (Exception e) {
                 log.error("InvolvedPartyTypeDeserializer: Failed to fetch entity for UUID {}", uuid, e);
                 throw new RuntimeException("Failed to fetch IInvolvedPartyType from DB", e);
             }
-        }
-        else
-        {
+        } else {
             log.debug("InvolvedPartyTypeDeserializer: Deserializing embedded JSON object");
 
-            try
-            {
+            try {
                 ObjectMapper mapper = IGuiceContext.get(ObjectMapper.class);
                 return mapper.readerFor(IInvolvedPartyType.class).readValue(value);
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 log.error("InvolvedPartyTypeDeserializer: Failed to deserialize embedded JSON", e);
                 throw new RuntimeException("Failed to deserialize embedded IInvolvedPartyType JSON", e);
             }

@@ -11,7 +11,10 @@ import lombok.Setter;
  * This is the per-token grant matrix entry used by row-level security checks.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class SecurityTokenGrantDTO {
@@ -30,4 +33,3 @@ public class SecurityTokenGrantDTO {
     /** Whether read access is granted. */
     public boolean read;
 }
-

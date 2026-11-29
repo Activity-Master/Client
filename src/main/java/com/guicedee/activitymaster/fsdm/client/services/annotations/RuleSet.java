@@ -10,12 +10,11 @@ import java.lang.annotation.*;
 @Target({ElementType.METHOD, ElementType.PARAMETER})
 @Inherited
 @Documented
-public @interface RuleSet
-{
-	/**
-	 * The classification name to assign to the rule set.
-	 *
-	 * @return The classification name
-	 */
-	String value();
+public @interface RuleSet {
+    /**
+     * The classification name to assign to the rule set.
+     *
+     * @return The classification name
+     */
+    String value();
 }

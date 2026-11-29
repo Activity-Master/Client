@@ -18,14 +18,10 @@ import java.util.UUID;
  * @param <QS> The security table type
  */
 public interface IWarehouseRelationshipClassificationTypeTable<
-		J extends IWarehouseRelationshipClassificationTypeTable<J, Q, P, S, I,QS>,
-		Q extends IQueryBuilderRelationships<Q, J, P, S, I>,
-		P extends IWarehouseBaseTable<?, ?, ?>,
-		S extends IWarehouseBaseTable<?, ?, ?>,
-		I extends UUID,
-		QS extends IWarehouseSecurityTable<QS,?,I>
-		>
-		extends IWarehouseRelationshipClassificationTable<J,Q,P,S,I,QS>
-{
-
-}
+                J extends IWarehouseRelationshipClassificationTypeTable<J, Q, P, S, I, QS>,
+                Q extends IQueryBuilderRelationships<Q, J, P, S, I>,
+                P extends IWarehouseBaseTable<?, ?, ?>,
+                S extends IWarehouseBaseTable<?, ?, ?>,
+                I extends UUID,
+                QS extends IWarehouseSecurityTable<QS, ?, I>>
+        extends IWarehouseRelationshipClassificationTable<J, Q, P, S, I, QS> {}

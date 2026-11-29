@@ -32,30 +32,35 @@ class SessionUtilsThreadingTest {
     void setUp() {
         vertx = Vertx.vertx();
         Mutiny.StatelessSession session = (Mutiny.StatelessSession) Proxy.newProxyInstance(
-                Mutiny.StatelessSession.class.getClassLoader(), new Class<?>[]{Mutiny.StatelessSession.class},
+                Mutiny.StatelessSession.class.getClassLoader(),
+                new Class<?>[] {Mutiny.StatelessSession.class},
                 (proxy, method, args) -> switch (method.getName()) {
                     case "withTransaction" -> {
                         assertEventLoopAndContext();
                         yield ((Function<Object, Uni<?>>) args[0]).apply(null);
                     }
-                    case "close" -> Uni.createFrom().item(() -> {
-                        assertEventLoopAndContext();
-                        closed.incrementAndGet();
-                        return null;
-                    });
+                    case "close" ->
+                        Uni.createFrom().item(() -> {
+                            assertEventLoopAndContext();
+                            closed.incrementAndGet();
+                            return null;
+                        });
                     default -> throw new UnsupportedOperationException(method.getName());
                 });
         factory = (Mutiny.SessionFactory) Proxy.newProxyInstance(
-                Mutiny.SessionFactory.class.getClassLoader(), new Class<?>[]{Mutiny.SessionFactory.class},
+                Mutiny.SessionFactory.class.getClassLoader(),
+                new Class<?>[] {Mutiny.SessionFactory.class},
                 (proxy, method, args) -> switch (method.getName()) {
-                    case "openStatelessSession" -> Uni.createFrom().item(() -> {
-                        assertEventLoopAndContext();
-                        return session;
-                    });
-                    case "withStatelessSession" -> Uni.createFrom().deferred(() -> {
-                        assertEventLoopAndContext();
-                        return ((Function<Mutiny.StatelessSession, Uni<?>>) args[0]).apply(session);
-                    });
+                    case "openStatelessSession" ->
+                        Uni.createFrom().item(() -> {
+                            assertEventLoopAndContext();
+                            return session;
+                        });
+                    case "withStatelessSession" ->
+                        Uni.createFrom().deferred(() -> {
+                            assertEventLoopAndContext();
+                            return ((Function<Mutiny.StatelessSession, Uni<?>>) args[0]).apply(session);
+                        });
                     default -> throw new UnsupportedOperationException(method.getName());
                 });
     }
@@ -67,34 +72,49 @@ class SessionUtilsThreadingTest {
 
     @Test
     void workerInvocationRunsTransactionOnItsEventLoopAndClosesSession() throws Exception {
-        assertEquals("ok", invoke(true, () -> SessionUtils.withStatelessSessionTx(factory, session -> {
-            assertEventLoopAndContext();
-            return Uni.createFrom().item("ok");
-        })));
+        assertEquals(
+                "ok",
+                invoke(
+                        true,
+                        () -> SessionUtils.withStatelessSessionTx(factory, session -> {
+                            assertEventLoopAndContext();
+                            return Uni.createFrom().item("ok");
+                        })));
         assertEquals(1, closed.get());
     }
 
     @Test
     void transactionFailureStillClosesAndReachesWorkerCaller() {
         IllegalStateException failure = new IllegalStateException("work failed");
-        ExecutionException thrown = assertThrows(ExecutionException.class,
-                () -> invoke(true, () -> SessionUtils.withStatelessSessionTx(factory,
-                        session -> Uni.createFrom().failure(failure))));
+        ExecutionException thrown = assertThrows(
+                ExecutionException.class,
+                () -> invoke(
+                        true,
+                        () -> SessionUtils.withStatelessSessionTx(
+                                factory, session -> Uni.createFrom().failure(failure))));
         assertSame(failure, thrown.getCause());
         assertEquals(1, closed.get());
     }
 
     @Test
     void existingEventLoopInvocationPreservesContext() throws Exception {
-        assertEquals("ok", invoke(false, () -> SessionUtils.withStatelessSessionTx(factory,
-                session -> Uni.createFrom().item("ok"))));
+        assertEquals(
+                "ok",
+                invoke(
+                        false,
+                        () -> SessionUtils.withStatelessSessionTx(
+                                factory, session -> Uni.createFrom().item("ok"))));
         assertEquals(1, closed.get());
     }
 
     @Test
     void workerReadOnlyInvocationAlsoRunsOnEventLoop() throws Exception {
-        assertEquals("read", invoke(true, () -> SessionUtils.withSessionReadOnly(factory,
-                session -> Uni.createFrom().item("read"))));
+        assertEquals(
+                "read",
+                invoke(
+                        true,
+                        () -> SessionUtils.withSessionReadOnly(
+                                factory, session -> Uni.createFrom().item("read"))));
     }
 
     private String invoke(boolean worker, Supplier<Uni<String>> work) throws Exception {
@@ -102,11 +122,14 @@ class SessionUtilsThreadingTest {
         vertx.runOnContext(ignored -> {
             Vertx.currentContext().putLocal(CONTEXT_MARKER, "preserved");
             if (worker) {
-                vertx.executeBlocking(() -> {
-                    assertFalse(Context.isOnEventLoopThread());
-                    assertTrue(Vertx.currentContext().isEventLoopContext());
-                    return work.get().await().atMost(Duration.ofSeconds(5));
-                }, false).onComplete(result);
+                vertx.executeBlocking(
+                                () -> {
+                                    assertFalse(Context.isOnEventLoopThread());
+                                    assertTrue(Vertx.currentContext().isEventLoopContext());
+                                    return work.get().await().atMost(Duration.ofSeconds(5));
+                                },
+                                false)
+                        .onComplete(result);
             } else {
                 work.get().subscribe().with(result::complete, result::fail);
             }

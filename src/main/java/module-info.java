@@ -12,27 +12,20 @@ module com.guicedee.activitymaster.fsdm.client {
     exports com.guicedee.activitymaster.fsdm.client.services.capabilities;
     exports com.guicedee.activitymaster.fsdm.client.services.systems;
     exports com.guicedee.activitymaster.fsdm.client.services.deserializers;
-
-
-
     exports com.guicedee.activitymaster.fsdm.client.services.classifications;
     exports com.guicedee.activitymaster.fsdm.client.services.classifications.address;
-
     exports com.guicedee.activitymaster.fsdm.client.services.builders;
-
     exports com.guicedee.activitymaster.fsdm.client.services.builders.warehouse;
     exports com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag;
     exports com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.classifications;
     exports com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise;
     exports com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.systems;
-
     exports com.guicedee.activitymaster.fsdm.client.services;
     exports com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.resourceitem;
     exports com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security;
     exports com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.products;
     exports com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.address;
     exports com.guicedee.activitymaster.fsdm.client.services.dto;
-
     exports com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.arrangements;
     exports com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.geography;
     exports com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.rules;
@@ -44,10 +37,10 @@ module com.guicedee.activitymaster.fsdm.client {
     exports com.guicedee.activitymaster.fsdm.client.services.exceptions;
     exports com.guicedee.activitymaster.fsdm.client.implementations;
 
-    opens com.guicedee.activitymaster.fsdm.client.services.builders.warehouse to com.guicedee.activitymaster.fsdm;
+    opens com.guicedee.activitymaster.fsdm.client.services.builders.warehouse to
+            com.guicedee.activitymaster.fsdm;
 
     requires transitive com.entityassist;
-
     requires static lombok;
     requires transitive jakarta.validation;
     requires transitive org.hibernate.validator;
@@ -56,19 +49,26 @@ module com.guicedee.activitymaster.fsdm.client {
 
     uses IMasterSystem;
     uses com.guicedee.activitymaster.fsdm.client.services.systems.IMasterPlugin;
-
     uses IOnCreateUser;
     uses IOnExpireUser;
     uses IActivityMasterProgressMonitor;
 
-    provides IActivityMasterProgressMonitor with ConsoleLogActivityMasterProgressMaster;
+    provides IActivityMasterProgressMonitor with
+            ConsoleLogActivityMasterProgressMaster;
+    provides IGuiceScanModuleInclusions with
+            com.guicedee.activitymaster.fsdm.client.implementations.ActivityMasterClientModuleInclusion;
 
-    provides IGuiceScanModuleInclusions with com.guicedee.activitymaster.fsdm.client.implementations.ActivityMasterClientModuleInclusion;
+    opens com.guicedee.activitymaster.fsdm.client.services.administration to
+            com.google.guice;
+    opens com.guicedee.activitymaster.fsdm.client.services.deserializers to
+            com.google.guice,
+            tools.jackson.databind;
 
-    opens com.guicedee.activitymaster.fsdm.client.services.administration to com.google.guice;
-    opens com.guicedee.activitymaster.fsdm.client.services.deserializers to com.google.guice, tools.jackson.databind;
     exports com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base;
-    opens com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base to com.guicedee.activitymaster.fsdm;
+
+    opens com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base to
+            com.guicedee.activitymaster.fsdm;
+
     exports com.guicedee.activitymaster.fsdm.client.services.rest;
     exports com.guicedee.activitymaster.fsdm.client.services.rest.arrangements;
     exports com.guicedee.activitymaster.fsdm.client.services.rest.events;
@@ -79,14 +79,62 @@ module com.guicedee.activitymaster.fsdm.client {
     exports com.guicedee.activitymaster.fsdm.client.services.rest.rules;
     exports com.guicedee.activitymaster.fsdm.client.services.rest.security;
 
+    opens com.guicedee.activitymaster.fsdm.client.services.rest to
+            com.google.guice,
+            org.hibernate.orm.core,
+            org.hibernate.reactive,
+            com.entityassist,
+            tools.jackson.databind,
+            net.bytebuddy,
+            com.guicedee.rest;
+    opens com.guicedee.activitymaster.fsdm.client.services.rest.events to
+            com.google.guice,
+            org.hibernate.orm.core,
+            org.hibernate.reactive,
+            com.entityassist,
+            tools.jackson.databind,
+            net.bytebuddy,
+            com.guicedee.rest;
+    opens com.guicedee.activitymaster.fsdm.client.services.rest.arrangements to
+            com.google.guice,
+            org.hibernate.orm.core,
+            org.hibernate.reactive,
+            com.entityassist,
+            tools.jackson.databind,
+            net.bytebuddy,
+            com.guicedee.rest;
+    opens com.guicedee.activitymaster.fsdm.client.services.rest.resourceitems to
+            com.google.guice,
+            org.hibernate.orm.core,
+            org.hibernate.reactive,
+            com.entityassist,
+            tools.jackson.databind,
+            net.bytebuddy,
+            com.guicedee.rest;
+    opens com.guicedee.activitymaster.fsdm.client.services.rest.rules to
+            com.google.guice,
+            org.hibernate.orm.core,
+            org.hibernate.reactive,
+            com.entityassist,
+            tools.jackson.databind,
+            net.bytebuddy,
+            com.guicedee.rest;
+    opens com.guicedee.activitymaster.fsdm.client.services.rest.classifications to
+            com.google.guice,
+            org.hibernate.orm.core,
+            org.hibernate.reactive,
+            com.entityassist,
+            tools.jackson.databind,
+            net.bytebuddy,
+            com.guicedee.rest;
+    opens com.guicedee.activitymaster.fsdm.client.services.rest.security to
+            com.google.guice,
+            org.hibernate.orm.core,
+            org.hibernate.reactive,
+            com.entityassist,
+            tools.jackson.databind,
+            net.bytebuddy,
+            com.guicedee.rest;
 
-    opens com.guicedee.activitymaster.fsdm.client.services.rest to com.google.guice, org.hibernate.orm.core, org.hibernate.reactive, com.entityassist, tools.jackson.databind, net.bytebuddy, com.guicedee.rest;
-    opens com.guicedee.activitymaster.fsdm.client.services.rest.events to com.google.guice, org.hibernate.orm.core, org.hibernate.reactive, com.entityassist, tools.jackson.databind, net.bytebuddy, com.guicedee.rest;
-    opens com.guicedee.activitymaster.fsdm.client.services.rest.arrangements to com.google.guice, org.hibernate.orm.core, org.hibernate.reactive, com.entityassist, tools.jackson.databind, net.bytebuddy, com.guicedee.rest;
-    opens com.guicedee.activitymaster.fsdm.client.services.rest.resourceitems to com.google.guice, org.hibernate.orm.core, org.hibernate.reactive, com.entityassist, tools.jackson.databind, net.bytebuddy, com.guicedee.rest;
-    opens com.guicedee.activitymaster.fsdm.client.services.rest.rules to com.google.guice, org.hibernate.orm.core, org.hibernate.reactive, com.entityassist, tools.jackson.databind, net.bytebuddy, com.guicedee.rest;
-    opens com.guicedee.activitymaster.fsdm.client.services.rest.classifications to com.google.guice, org.hibernate.orm.core, org.hibernate.reactive, com.entityassist, tools.jackson.databind, net.bytebuddy, com.guicedee.rest;
-    opens com.guicedee.activitymaster.fsdm.client.services.rest.security to com.google.guice, org.hibernate.orm.core, org.hibernate.reactive, com.entityassist, tools.jackson.databind, net.bytebuddy, com.guicedee.rest;
     exports com.guicedee.activitymaster.fsdm.client.services.cache;
 }
-

@@ -10,12 +10,11 @@ import java.lang.annotation.*;
 @Target({ElementType.METHOD, ElementType.PARAMETER})
 @Inherited
 @Documented
-public @interface Arrangement
-{
-	/**
-	 * The arrangement type name to assign.
-	 *
-	 * @return The arrangement type name
-	 */
-	String value();
+public @interface Arrangement {
+    /**
+     * The arrangement type name to assign.
+     *
+     * @return The arrangement type name
+     */
+    String value();
 }

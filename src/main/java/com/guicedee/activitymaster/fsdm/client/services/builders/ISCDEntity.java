@@ -15,8 +15,7 @@ import java.util.UUID;
  * @param <I> The identifier type
  */
 public interface ISCDEntity<J extends ISCDEntity<J, Q, I>, Q extends IQueryBuilderSCD<Q, J, I>, I extends UUID>
-        extends IBaseEntity<J, Q, I>
-{
+        extends IBaseEntity<J, Q, I> {
 
     /**
      * Returns the effective from date for this entity.
@@ -62,7 +61,6 @@ public interface ISCDEntity<J extends ISCDEntity<J, Q, I>, Q extends IQueryBuild
      * @return This entity
      */
     J setWarehouseCreatedTimestamp(OffsetDateTime warehouseCreatedTimestamp);
-
 
     /**
      * Returns the timestamp when this record was last updated in the warehouse.

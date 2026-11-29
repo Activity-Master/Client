@@ -9,4 +9,3 @@ public enum ClassificationDataConceptDataIncludes {
     /** Resource items (supporting documentation) attached to this concept. */
     Resources
 }
-

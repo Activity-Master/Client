@@ -10,12 +10,11 @@ import java.lang.annotation.*;
 @Target({ElementType.METHOD, ElementType.PARAMETER})
 @Inherited
 @Documented
-public @interface Geography
-{
-	/**
-	 * The classification name to assign to the geography.
-	 *
-	 * @return The classification name
-	 */
-	String value();
+public @interface Geography {
+    /**
+     * The classification name to assign to the geography.
+     *
+     * @return The classification name
+     */
+    String value();
 }

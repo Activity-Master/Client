@@ -13,7 +13,10 @@ import java.util.UUID;
  * DTO for finding an arrangement and specifying which relationship includes to return.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class ArrangementFindDTO {
@@ -25,4 +28,3 @@ public class ArrangementFindDTO {
      */
     public List<ArrangementDataIncludes> includes;
 }
-

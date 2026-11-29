@@ -5,7 +5,6 @@ import com.guicedee.client.services.IDefaultService;
 
 import java.io.Serializable;
 
-public interface IOnExpireUser<J extends IOnExpireUser<J>> extends Serializable, IDefaultService<J>
-{
-	IInvolvedParty<?, ?> expireUser(String identityType, String identificationValue);
+public interface IOnExpireUser<J extends IOnExpireUser<J>> extends Serializable, IDefaultService<J> {
+    IInvolvedParty<?, ?> expireUser(String identityType, String identificationValue);
 }

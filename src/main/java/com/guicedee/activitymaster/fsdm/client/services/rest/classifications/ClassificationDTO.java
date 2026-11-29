@@ -13,7 +13,10 @@ import java.util.UUID;
  * Transport shape for a single classification value.
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class ClassificationDTO {
@@ -30,4 +33,3 @@ public class ClassificationDTO {
     /** Child classification names → hierarchy values. */
     public Map<String, String> children;
 }
-

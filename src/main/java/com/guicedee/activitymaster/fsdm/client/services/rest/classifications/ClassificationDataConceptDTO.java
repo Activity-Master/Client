@@ -13,7 +13,10 @@ import java.util.UUID;
  * Transport shape for a classification data concept (the reusable bucket/scheme).
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE, setterVisibility = JsonAutoDetect.Visibility.NONE)
+@JsonAutoDetect(
+        fieldVisibility = JsonAutoDetect.Visibility.ANY,
+        getterVisibility = JsonAutoDetect.Visibility.NONE,
+        setterVisibility = JsonAutoDetect.Visibility.NONE)
 @Getter
 @Setter
 public class ClassificationDataConceptDTO {
@@ -28,4 +31,3 @@ public class ClassificationDataConceptDTO {
     /** Value classification names → resource item IDs attached to this concept. */
     public Map<String, String> resources;
 }
-

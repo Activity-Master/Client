@@ -36,19 +36,25 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
         return className;
     }
 
-    private Class<? extends IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>,
-            UUID, ?>> getClassificationsRelationshipClass() {
+    private Class<? extends IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?>>
+            getClassificationsRelationshipClass() {
         String joinTableName = getClassificationsRelationshipTable();
         try {
             //noinspection unchecked
-            return (Class<? extends IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?>>) Class.forName(joinTableName);
+            return (Class<? extends IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?>>)
+                    Class.forName(joinTableName);
         } catch (ClassNotFoundException e) {
             throw new RuntimeException("Cannot find classification linked class - " + joinTableName, e);
         }
     }
 
     // Convenience overload: Enum-based classification name
-    default Uni<Long> numberOfClassifications(Mutiny.StatelessSession session, Enum<?> classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Long> numberOfClassifications(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return numberOfClassifications(session, classificationName.toString(), value, system, identityToken);
     }
 
@@ -58,11 +64,19 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
      * enterprise from {@code system.getEnterprise()}; no {@code canRead} gating (counts the raw rows).
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    default Uni<Long> numberOfClassifications(Mutiny.StatelessSession session, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
-        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable = get(getClassificationsRelationshipClass());
+    default Uni<Long> numberOfClassifications(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable =
+                get(getClassificationsRelationshipClass());
         IClassificationService<?> classificationService = get(IClassificationService.class);
-        return classificationService.find(session, classificationName, system, identityToken)
-                .chain(classification -> relationshipTable.builder(session)
+        return classificationService
+                .find(session, classificationName, system, identityToken)
+                .chain(classification -> relationshipTable
+                        .builder(session)
                         .findLink((J) this, classification, value)
                         .inActiveRange()
                         .inDateRange()
@@ -71,22 +85,37 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
     }
 
     /** Stateless variant of {@link #hasClassifications(Mutiny.StatelessSession, Enum, String, ISystems, UUID...)}. */
-    default Uni<Boolean> hasClassifications(Mutiny.StatelessSession session, Enum<?> classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Boolean> hasClassifications(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return hasClassifications(session, classificationName.toString(), value, system, identityToken);
     }
 
     /** Stateless variant of {@link #hasClassifications(Mutiny.StatelessSession, String, String, ISystems, UUID...)}. */
-    default Uni<Boolean> hasClassifications(Mutiny.StatelessSession session, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
-        return numberOfClassifications(session, classificationName, value, system, identityToken).map(count -> count > 0);
+    default Uni<Boolean> hasClassifications(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return numberOfClassifications(session, classificationName, value, system, identityToken)
+                .map(count -> count > 0);
     }
 
     /** Stateless variant of {@link #findClassifications(Mutiny.StatelessSession, String, ISystems, UUID...)} — link rows are stateless-safe. */
     @SuppressWarnings("unchecked")
-    default Uni<List<IRelationshipValue<J, IClassification<?, ?>, ?>>> findClassifications(Mutiny.StatelessSession session, String classificationName, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<List<IRelationshipValue<J, IClassification<?, ?>, ?>>> findClassifications(
+            Mutiny.StatelessSession session, String classificationName, ISystems<?, ?> system, UUID... identityToken) {
         IClassificationService<?> classificationService = get(IClassificationService.class);
-        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable = get(getClassificationsRelationshipClass());
-        return classificationService.find(session, classificationName, system, identityToken)
-                .chain(classification -> relationshipTable.builder(session)
+        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable =
+                get(getClassificationsRelationshipClass());
+        return classificationService
+                .find(session, classificationName, system, identityToken)
+                .chain(classification -> relationshipTable
+                        .builder(session)
                         .findLink((J) this, classification, null)
                         .inActiveRange()
                         .inDateRange()
@@ -96,26 +125,48 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
                         .map(list -> (List<IRelationshipValue<J, IClassification<?, ?>, ?>>) list));
     }
 
-    default Uni<List<IRelationshipValue<J, IClassification<?, ?>, ?>>> findClassifications(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
-        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable = get(getClassificationsRelationshipClass());
-        return relationshipTable.builder(session).findLink((J) this, null, null).inActiveRange().inDateRange().latestFirst().withEnterprise(system).getAll()
+    default Uni<List<IRelationshipValue<J, IClassification<?, ?>, ?>>> findClassifications(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable =
+                get(getClassificationsRelationshipClass());
+        return relationshipTable
+                .builder(session)
+                .findLink((J) this, null, null)
+                .inActiveRange()
+                .inDateRange()
+                .latestFirst()
+                .withEnterprise(system)
+                .getAll()
                 .map(list -> (List<IRelationshipValue<J, IClassification<?, ?>, ?>>) list);
     }
 
-    default Uni<IRelationshipValue<J, IClassification<?, ?>, ?>> findClassification(Mutiny.StatelessSession session, Enum<?> classificationName, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<IRelationshipValue<J, IClassification<?, ?>, ?>> findClassification(
+            Mutiny.StatelessSession session, Enum<?> classificationName, ISystems<?, ?> system, UUID... identityToken) {
         return findClassification(session, classificationName.toString(), system, identityToken);
     }
 
     @SuppressWarnings("unchecked")
-    default Uni<IRelationshipValue<J, IClassification<?, ?>, ?>> findClassification(Mutiny.StatelessSession session, String classificationName, ISystems<?, ?> system, UUID... identityToken) {
-        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable = get(getClassificationsRelationshipClass());
+    default Uni<IRelationshipValue<J, IClassification<?, ?>, ?>> findClassification(
+            Mutiny.StatelessSession session, String classificationName, ISystems<?, ?> system, UUID... identityToken) {
+        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable =
+                get(getClassificationsRelationshipClass());
         IClassificationService<?> classificationService = get(IClassificationService.class);
-        return classificationService.find(session, classificationName, system, identityToken)
-                .chain(classification -> (Uni<IRelationshipValue<J, IClassification<?, ?>, ?>>) (Uni<?>) relationshipTable.builder(session)
-                        .findLink((J) this, classification, null).inActiveRange().inDateRange().latestFirst().withEnterprise(system).canRead(system, identityToken).get());
+        return classificationService
+                .find(session, classificationName, system, identityToken)
+                .chain(classification ->
+                        (Uni<IRelationshipValue<J, IClassification<?, ?>, ?>>) (Uni<?>) relationshipTable
+                                .builder(session)
+                                .findLink((J) this, classification, null)
+                                .inActiveRange()
+                                .inDateRange()
+                                .latestFirst()
+                                .withEnterprise(system)
+                                .canRead(system, identityToken)
+                                .get());
     }
 
-    default Uni<java.util.Map<String, String>> findClassificationValues(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<java.util.Map<String, String>> findClassificationValues(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
         // Stateless-safe batched read: a join query that projects (ClassificationName, value) as SCALARS,
         // so the link's lazy @ManyToOne secondary classification name is NEVER navigated (navigating it
         // throws LazyInitializationException on a detached stateless entity). Mirrors the native-SQL join
@@ -126,22 +177,24 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
         Object myId = me.getIdPair().getValue();
         String joinTableName = myTableName + "XClassification";
         String targetTableName = "Classification.Classification";
-        java.util.Set<com.entityassist.enumerations.ActiveFlag> activeFlags = com.entityassist.enumerations.ActiveFlag.getActiveRangeAndUp();
-        String activeFlagsInList = com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderFlags.listToSqlString(
-                com.entityassist.enumerations.ActiveFlag.activeFlagToStrings(activeFlags));
+        java.util.Set<com.entityassist.enumerations.ActiveFlag> activeFlags =
+                com.entityassist.enumerations.ActiveFlag.getActiveRangeAndUp();
+        String activeFlagsInList =
+                com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderFlags.listToSqlString(
+                        com.entityassist.enumerations.ActiveFlag.activeFlagToStrings(activeFlags));
         // Compare SCD effective windows against the same logical "now" the rows were written with
         // (convertToUTCDateTime(RootEntity.getNow())) rather than DB now() — the native query does not
         // auto-flush and the DB clock can trail a row written earlier in this same transaction. Mirror the
         // managed read: filter only the LINK row (its id, active flag, date range); join the classification
         // purely to project its name (reference data, always active).
         java.time.OffsetDateTime now = convertToUTCDateTime(com.entityassist.RootEntity.getNow());
-        String sql = "select c.ClassificationName, ric.value " +
-                "from " + joinTableName + " ric " +
-                "join " + targetTableName + " c on ric.ClassificationID = c.ClassificationID " +
-                "join dbo.ActiveFlag af on ric.ActiveFlagID = af.ActiveFlagID " +
-                "where ric." + idColumnName + " = '" + myId + "' " +
-                "and af.ActiveFlagName in (" + activeFlagsInList + ") " +
-                "and ric.EffectiveFromDate <= :now and ric.EffectiveToDate >= :now";
+        String sql = "select c.ClassificationName, ric.value " + "from "
+                + joinTableName + " ric " + "join "
+                + targetTableName + " c on ric.ClassificationID = c.ClassificationID "
+                + "join dbo.ActiveFlag af on ric.ActiveFlagID = af.ActiveFlagID "
+                + "where ric."
+                + idColumnName + " = '" + myId + "' " + "and af.ActiveFlagName in ("
+                + activeFlagsInList + ") " + "and ric.EffectiveFromDate <= :now and ric.EffectiveToDate >= :now";
         return session.createNativeQuery(sql, Object[].class)
                 .setParameter("now", now)
                 .getResultList()
@@ -156,129 +209,201 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
                 });
     }
 
-    default Uni<List<IRelationshipValue<J, IClassification<?, ?>, ?>>> findClassifications(Mutiny.StatelessSession session, String classificationName, int maxResults, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<List<IRelationshipValue<J, IClassification<?, ?>, ?>>> findClassifications(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            int maxResults,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         IClassificationService<?> classificationService = get(IClassificationService.class);
-        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable = get(getClassificationsRelationshipClass());
+        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable =
+                get(getClassificationsRelationshipClass());
 
-        return classificationService.find(session, classificationName, system, identityToken)
+        return classificationService
+                .find(session, classificationName, system, identityToken)
                 .chain(classification -> {
-                    IQueryBuilderRelationships<?, ?, J, IClassification<?, ?>, UUID> queryBuilderRelationshipClassification
-                            = relationshipTable.builder(session)
-                            .findLink((J) this, classification, null)
-                            .inActiveRange()
-                            .inDateRange()
-                            .latestFirst()
-                            .setMaxResults(maxResults)
-                            .withEnterprise(system)
-                            .canRead(system, identityToken);
+                    IQueryBuilderRelationships<?, ?, J, IClassification<?, ?>, UUID>
+                            queryBuilderRelationshipClassification = relationshipTable
+                                    .builder(session)
+                                    .findLink((J) this, classification, null)
+                                    .inActiveRange()
+                                    .inDateRange()
+                                    .latestFirst()
+                                    .setMaxResults(maxResults)
+                                    .withEnterprise(system)
+                                    .canRead(system, identityToken);
 
                     //noinspection unchecked
-                    return queryBuilderRelationshipClassification.getAll()
-                            .map(list -> (List<IRelationshipValue<J, IClassification<?, ?>, ?>>) list);
+                    return queryBuilderRelationshipClassification.getAll().map(list ->
+                            (List<IRelationshipValue<J, IClassification<?, ?>, ?>>) list);
                 });
     }
 
-
-    default Uni<List<IRelationshipValue<J, IClassification<?, ?>, ?>>> findClassifications(Mutiny.StatelessSession session, String classificationName, boolean distinct, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<List<IRelationshipValue<J, IClassification<?, ?>, ?>>> findClassifications(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            boolean distinct,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         IClassificationService<?> classificationService = get(IClassificationService.class);
-        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable = get(getClassificationsRelationshipClass());
+        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable =
+                get(getClassificationsRelationshipClass());
 
-        return classificationService.find(session, classificationName, system, identityToken)
+        return classificationService
+                .find(session, classificationName, system, identityToken)
                 .chain(classification -> {
-                    IQueryBuilderRelationships<?, ?, J, IClassification<?, ?>, UUID> queryBuilderRelationshipClassification
-                            = relationshipTable.builder(session)
-                            .findLink((J) this, classification, null)
-                            .inActiveRange()
-                            .inDateRange()
-                            .latestFirst()
-                            .withEnterprise(system)
-                            .canRead(system, identityToken);
+                    IQueryBuilderRelationships<?, ?, J, IClassification<?, ?>, UUID>
+                            queryBuilderRelationshipClassification = relationshipTable
+                                    .builder(session)
+                                    .findLink((J) this, classification, null)
+                                    .inActiveRange()
+                                    .inDateRange()
+                                    .latestFirst()
+                                    .withEnterprise(system)
+                                    .canRead(system, identityToken);
 
                     //noinspection unchecked
-                    return queryBuilderRelationshipClassification.getAll()
-                            .map(list -> (List<IRelationshipValue<J, IClassification<?, ?>, ?>>) list);
+                    return queryBuilderRelationshipClassification.getAll().map(list ->
+                            (List<IRelationshipValue<J, IClassification<?, ?>, ?>>) list);
                 });
     }
-
 
     // Convenience overload: Enum-based classification name
-    default Uni<List<IRelationshipValue<J, IClassification<?, ?>, ?>>> findClassifications(Mutiny.StatelessSession session, Enum<?> classificationName, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<List<IRelationshipValue<J, IClassification<?, ?>, ?>>> findClassifications(
+            Mutiny.StatelessSession session, Enum<?> classificationName, ISystems<?, ?> system, UUID... identityToken) {
         return findClassifications(session, classificationName.toString(), system, identityToken);
     }
 
-    default Uni<IRelationshipValue<J, IClassification<?, ?>, ?>> findClassification(Mutiny.StatelessSession session, String classificationName, boolean latest, ISystems<?, ?> system, UUID... identityToken) {
-        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable = get(getClassificationsRelationshipClass());
+    default Uni<IRelationshipValue<J, IClassification<?, ?>, ?>> findClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            boolean latest,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        IWarehouseRelationshipTable<?, ?, J, IClassification<?, ?>, UUID, ?> relationshipTable =
+                get(getClassificationsRelationshipClass());
         IClassificationService<?> classificationService = get(IClassificationService.class);
 
-        return classificationService.find(session, classificationName, system, identityToken)
+        return classificationService
+                .find(session, classificationName, system, identityToken)
                 .chain(classification -> {
                     final IClassification<?, ?> finalClassification = classification;
-                    IQueryBuilderRelationships<?, ?, J, IClassification<?, ?>, UUID> queryBuilderRelationshipClassification
-                            = relationshipTable.builder(session)
-                            .findLink((J) this, finalClassification, null)
-                            .inActiveRange()
-                            .inDateRange()
-                            .latestFirst()
-                            .withEnterprise(system)
-                            .canRead(system, identityToken);
+                    IQueryBuilderRelationships<?, ?, J, IClassification<?, ?>, UUID>
+                            queryBuilderRelationshipClassification = relationshipTable
+                                    .builder(session)
+                                    .findLink((J) this, finalClassification, null)
+                                    .inActiveRange()
+                                    .inDateRange()
+                                    .latestFirst()
+                                    .withEnterprise(system)
+                                    .canRead(system, identityToken);
 
                     if (latest) {
-                        queryBuilderRelationshipClassification.setMaxResults(1)
-                                .orderBy(queryBuilderRelationshipClassification.getAttribute("effectiveFromDate"), OrderByType.DESC);
+                        queryBuilderRelationshipClassification
+                                .setMaxResults(1)
+                                .orderBy(
+                                        queryBuilderRelationshipClassification.getAttribute("effectiveFromDate"),
+                                        OrderByType.DESC);
                     }
 
-                    return (Uni<IRelationshipValue<J, IClassification<?, ?>, ?>>) (Uni<?>) queryBuilderRelationshipClassification.get();
+                    return (Uni<IRelationshipValue<J, IClassification<?, ?>, ?>>)
+                            (Uni<?>) queryBuilderRelationshipClassification.get();
                 });
     }
 
     // ---- Stateless add (always-insert) classification link ----
 
     /** Stateless variant of {@link #addClassification(Mutiny.StatelessSession, String, String, ISystems, UUID...)} — always inserts a fresh link. */
-    default Uni<Void> addClassification(Mutiny.StatelessSession session, Enum<?> classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
-        return addClassification(session, classificationName.toString(), EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, value, system, identityToken);
+    default Uni<Void> addClassification(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return addClassification(
+                session,
+                classificationName.toString(),
+                EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                value,
+                system,
+                identityToken);
     }
 
     /** Stateless variant of {@link #addClassification(Mutiny.StatelessSession, Enum, EnterpriseClassificationDataConcepts, String, ISystems, UUID...)}. */
-    default Uni<Void> addClassification(Mutiny.StatelessSession session, Enum<?> classificationName, EnterpriseClassificationDataConcepts concept, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> addClassification(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            EnterpriseClassificationDataConcepts concept,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return addClassification(session, classificationName.toString(), concept, value, system, identityToken);
     }
 
     /** Stateless variant of {@link #addClassification(Mutiny.StatelessSession, String, String, ISystems, UUID...)} — always inserts a fresh link. */
-    default Uni<Void> addClassification(Mutiny.StatelessSession session, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
-        return addClassification(session, classificationName, EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, value, system, identityToken);
+    default Uni<Void> addClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return addClassification(
+                session,
+                classificationName,
+                EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                value,
+                system,
+                identityToken);
     }
 
     /** Stateless variant of {@link #addClassification(Mutiny.StatelessSession, String, EnterpriseClassificationDataConcepts, String, ISystems, UUID...)}. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    default Uni<Void> addClassification(Mutiny.StatelessSession session, String classificationName, EnterpriseClassificationDataConcepts concept, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> addClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            EnterpriseClassificationDataConcepts concept,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?> tableForClassification =
-                (IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?>) get(getClassificationsRelationshipClass());
+                (IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?>)
+                        get(getClassificationsRelationshipClass());
         IClassificationService<?> classificationService = get(IClassificationService.class);
         IActiveFlagService<?> activeFlagSvc = get(IActiveFlagService.class);
         com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> sts =
                 get(com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
-        final com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise = system.getEnterprise();
+        final com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?>
+                enterprise = system.getEnterprise();
         // The stateless prepped find resolves by name (concept-narrowing is a managed-only feature); name is the key.
-        return classificationService.find(session, classificationName, system, identityToken)
-                .chain(classification -> activeFlagSvc.getActiveFlag(session, enterprise, identityToken)
+        return classificationService
+                .find(session, classificationName, system, identityToken)
+                .chain(classification -> activeFlagSvc
+                        .getActiveFlag(session, enterprise, identityToken)
                         .chain(activeFlag -> {
                             tableForClassification.setEnterpriseID(enterprise);
                             tableForClassification.setActiveFlagID(activeFlag);
                             tableForClassification.setSystemID(system);
                             tableForClassification.setOriginalSourceSystemID(system.getId());
-                            tableForClassification.setOriginalSourceSystemUniqueID(UUID.fromString("00000000-0000-0000-0000-000000000000"));
+                            tableForClassification.setOriginalSourceSystemUniqueID(
+                                    UUID.fromString("00000000-0000-0000-0000-000000000000"));
                             tableForClassification.setClassificationID(classification);
                             if (!Strings.isNullOrEmpty(value) && value.length() > 254) {
-                                return Uni.createFrom().<Void>failure(new ClassificationException("Message value too long - " + value));
+                                return Uni.createFrom()
+                                        .<Void>failure(
+                                                new ClassificationException("Message value too long - " + value));
                             }
                             tableForClassification.setValue(value);
-                            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable core =
-                                    (com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable) tableForClassification;
+                            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable
+                                    core = (com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base
+                                                    .IWarehouseCoreTable)
+                                            tableForClassification;
                             return configureForClassification(session, tableForClassification, classification, system)
                                     .chain(() -> session.insert(tableForClassification))
                                     .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                            .chain(tokens -> core.createDefaultSecurity(session, system, enterprise, activeFlag, tokens, identityToken))
-                                            .onFailure().recoverWithItem(0L)
+                                            .chain(tokens -> core.createDefaultSecurity(
+                                                    session, system, enterprise, activeFlag, tokens, identityToken))
+                                            .onFailure()
+                                            .recoverWithItem(0L)
                                             .replaceWithVoid());
                         }));
     }
@@ -300,82 +425,209 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
      * has not yet been taught to link classifications statelessly fails — the install chain prefers the
      * stateless overload where present and stays on the managed path otherwise.
      */
-    default Uni<Void> configureForClassification(Mutiny.StatelessSession session, IWarehouseRelationshipClassificationTable linkTable, IClassification<?, ?> classificationValue, ISystems<?, ?> system) {
-        return Uni.createFrom().failure(new UnsupportedOperationException(
-                getClass().getSimpleName() + " does not support stateless classification linking yet"));
+    default Uni<Void> configureForClassification(
+            Mutiny.StatelessSession session,
+            IWarehouseRelationshipClassificationTable linkTable,
+            IClassification<?, ?> classificationValue,
+            ISystems<?, ?> system) {
+        return Uni.createFrom()
+                .failure(new UnsupportedOperationException(
+                        getClass().getSimpleName() + " does not support stateless classification linking yet"));
     }
 
     /** Stateless find-or-insert classification link (Enum name). */
-    default Uni<Void> addOrReuseClassification(Mutiny.StatelessSession session, Enum<?> classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
-        return addOrReuseClassification(session, classificationName.toString(), EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, value, system, identityToken);
+    default Uni<Void> addOrReuseClassification(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return addOrReuseClassification(
+                session,
+                classificationName.toString(),
+                EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                value,
+                system,
+                identityToken);
     }
 
     /** Stateless find-or-insert classification link (Enum name with concept). */
-    default Uni<Void> addOrReuseClassification(Mutiny.StatelessSession session, Enum<?> classificationName, EnterpriseClassificationDataConcepts concept, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> addOrReuseClassification(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            EnterpriseClassificationDataConcepts concept,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return addOrReuseClassification(session, classificationName.toString(), concept, value, system, identityToken);
     }
 
     /** Stateless find-or-insert classification link (String name). */
-    default Uni<Void> addOrReuseClassification(Mutiny.StatelessSession session, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
-        return addOrReuseClassification(session, classificationName, EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, value, system, identityToken);
+    default Uni<Void> addOrReuseClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return addOrReuseClassification(
+                session,
+                classificationName,
+                EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                value,
+                system,
+                identityToken);
     }
 
     /** Stateless find-or-insert classification link (String name with concept). */
-    default Uni<Void> addOrReuseClassification(Mutiny.StatelessSession session, String classificationName, EnterpriseClassificationDataConcepts concept, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> addOrReuseClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            EnterpriseClassificationDataConcepts concept,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return addOrInsertClassificationStateless(session, classificationName, concept, value, system, identityToken);
     }
 
     /** Stateless add-or-update classification link (Enum name) — find-or-insert, idempotent on re-install. */
-    default Uni<Void> addOrUpdateClassification(Mutiny.StatelessSession session, Enum<?> classificationName, String searchValue, String value, ISystems<?, ?> system, UUID... identityToken) {
-        return addOrUpdateClassification(session, classificationName.toString(), EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, searchValue, value, system, identityToken);
+    default Uni<Void> addOrUpdateClassification(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            String searchValue,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return addOrUpdateClassification(
+                session,
+                classificationName.toString(),
+                EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                searchValue,
+                value,
+                system,
+                identityToken);
     }
 
     /** Stateless add-or-update classification link (Enum name with concept) — find-or-insert, idempotent on re-install. */
-    default Uni<Void> addOrUpdateClassification(Mutiny.StatelessSession session, Enum<?> classificationName, EnterpriseClassificationDataConcepts concept, String searchValue, String value, ISystems<?, ?> system, UUID... identityToken) {
-        return addOrUpdateClassification(session, classificationName.toString(), concept, searchValue, value, system, identityToken);
+    default Uni<Void> addOrUpdateClassification(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            EnterpriseClassificationDataConcepts concept,
+            String searchValue,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return addOrUpdateClassification(
+                session, classificationName.toString(), concept, searchValue, value, system, identityToken);
     }
 
     /** Stateless add-or-update classification link (String name) — find-or-insert, idempotent on re-install. */
-    default Uni<Void> addOrUpdateClassification(Mutiny.StatelessSession session, String classificationName, String searchValue, String value, ISystems<?, ?> system, UUID... identityToken) {
-        return addOrUpdateClassification(session, classificationName, EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, searchValue, value, system, identityToken);
+    default Uni<Void> addOrUpdateClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String searchValue,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return addOrUpdateClassification(
+                session,
+                classificationName,
+                EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                searchValue,
+                value,
+                system,
+                identityToken);
     }
 
     /** Stateless add-or-update classification link (String name with concept) — find-or-insert, idempotent on re-install. */
-    default Uni<Void> addOrUpdateClassification(Mutiny.StatelessSession session, String classificationName, EnterpriseClassificationDataConcepts concept, String searchValue, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> addOrUpdateClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            EnterpriseClassificationDataConcepts concept,
+            String searchValue,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return addOrInsertClassificationStateless(session, classificationName, concept, value, system, identityToken);
     }
 
     // ---- Stateless add-or-update convenience overloads (value only — no explicit searchValue) ----
 
     /** Stateless add-or-update classification link (Enum name, value only). */
-    default Uni<Void> addOrUpdateClassification(Mutiny.StatelessSession session, Enum<?> classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
-        return addOrUpdateClassification(session, classificationName.toString(), EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, null, value, system, identityToken);
+    default Uni<Void> addOrUpdateClassification(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return addOrUpdateClassification(
+                session,
+                classificationName.toString(),
+                EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                null,
+                value,
+                system,
+                identityToken);
     }
 
     /** Stateless add-or-update classification link (Enum name with concept, value only). */
-    default Uni<Void> addOrUpdateClassification(Mutiny.StatelessSession session, Enum<?> classificationName, EnterpriseClassificationDataConcepts concept, String value, ISystems<?, ?> system, UUID... identityToken) {
-        return addOrUpdateClassification(session, classificationName.toString(), concept, null, value, system, identityToken);
+    default Uni<Void> addOrUpdateClassification(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            EnterpriseClassificationDataConcepts concept,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return addOrUpdateClassification(
+                session, classificationName.toString(), concept, null, value, system, identityToken);
     }
 
     /** Stateless add-or-update classification link (String name, value only). */
-    default Uni<Void> addOrUpdateClassification(Mutiny.StatelessSession session, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
-        return addOrUpdateClassification(session, classificationName, EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, null, value, system, identityToken);
+    default Uni<Void> addOrUpdateClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return addOrUpdateClassification(
+                session,
+                classificationName,
+                EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                null,
+                value,
+                system,
+                identityToken);
     }
 
     /** Stateless add-or-update classification link (String name with concept, value only). */
-    default Uni<Void> addOrUpdateClassification(Mutiny.StatelessSession session, String classificationName, EnterpriseClassificationDataConcepts concept, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> addOrUpdateClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            EnterpriseClassificationDataConcepts concept,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return addOrUpdateClassification(session, classificationName, concept, null, value, system, identityToken);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Uni<Void> addOrInsertClassificationStateless(Mutiny.StatelessSession session, String classificationName, EnterpriseClassificationDataConcepts concept, String value, ISystems<?, ?> system, UUID... identityToken) {
+    private Uni<Void> addOrInsertClassificationStateless(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            EnterpriseClassificationDataConcepts concept,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?> tableForClassification =
-                (IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?>) get(getClassificationsRelationshipClass());
+                (IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?>)
+                        get(getClassificationsRelationshipClass());
         IClassificationService<?> classificationService = get(IClassificationService.class);
-        final com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise = system.getEnterprise();
+        final com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?>
+                enterprise = system.getEnterprise();
 
-        return classificationService.find(session, classificationName, concept, system, identityToken)
-                .chain(classification -> tableForClassification.builder(session)
+        return classificationService
+                .find(session, classificationName, concept, system, identityToken)
+                .chain(classification -> tableForClassification
+                        .builder(session)
                         .findLink((J) this, classification, null)
                         .inActiveRange()
                         .inDateRange()
@@ -386,28 +638,49 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
                                 return Uni.createFrom().voidItem();
                             }
                             IActiveFlagService<?> activeFlagSvc = get(IActiveFlagService.class);
-                            return activeFlagSvc.getActiveFlag(session, enterprise, identityToken)
+                            return activeFlagSvc
+                                    .getActiveFlag(session, enterprise, identityToken)
                                     .chain(activeFlag -> {
                                         tableForClassification.setEnterpriseID(enterprise);
                                         tableForClassification.setActiveFlagID(activeFlag);
                                         tableForClassification.setSystemID(system);
                                         tableForClassification.setOriginalSourceSystemID(system.getId());
-                                        tableForClassification.setOriginalSourceSystemUniqueID(UUID.fromString("00000000-0000-0000-0000-000000000000"));
+                                        tableForClassification.setOriginalSourceSystemUniqueID(
+                                                UUID.fromString("00000000-0000-0000-0000-000000000000"));
                                         tableForClassification.setClassificationID(classification);
                                         if (!Strings.isNullOrEmpty(value) && value.length() > 254) {
-                                            return Uni.createFrom().<Void>failure(new ClassificationException("Message value too long - " + value));
+                                            return Uni.createFrom()
+                                                    .<Void>failure(new ClassificationException(
+                                                            "Message value too long - " + value));
                                         }
                                         tableForClassification.setValue(Strings.nullToEmpty(value));
-                                        return configureForClassification(session, tableForClassification, classification, system)
+                                        return configureForClassification(
+                                                        session, tableForClassification, classification, system)
                                                 .chain(() -> session.insert(tableForClassification))
                                                 .chain(() -> {
-                                                    com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> sts =
-                                                            get(com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
-                                                    com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable core =
-                                                            (com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable) tableForClassification;
-                                                    return sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                                            .chain(tokens -> core.createDefaultSecurity(session, system, enterprise, activeFlag, tokens, identityToken))
-                                                            .onFailure().recoverWithItem(0L)
+                                                    com.guicedee.activitymaster.fsdm.client.services
+                                                                            .ISecurityTokenService<
+                                                                    ?>
+                                                            sts = get(
+                                                                    com.guicedee.activitymaster.fsdm.client.services
+                                                                            .ISecurityTokenService.class);
+                                                    com.guicedee.activitymaster.fsdm.client.services.builders.warehouse
+                                                                    .base.IWarehouseCoreTable
+                                                            core = (com.guicedee.activitymaster.fsdm.client.services
+                                                                            .builders.warehouse.base
+                                                                            .IWarehouseCoreTable)
+                                                                    tableForClassification;
+                                                    return sts.resolveDefaultGroupFolderTokens(
+                                                                    session, system, identityToken)
+                                                            .chain(tokens -> core.createDefaultSecurity(
+                                                                    session,
+                                                                    system,
+                                                                    enterprise,
+                                                                    activeFlag,
+                                                                    tokens,
+                                                                    identityToken))
+                                                            .onFailure()
+                                                            .recoverWithItem(0L)
                                                             .replaceWithVoid();
                                                 });
                                     });
@@ -422,7 +695,12 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
      * via a bulk HQL {@code UPDATE} ({@link SCDLinkMaintenance#retireActiveRow(Mutiny.StatelessSession, Object, UUID, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag, java.time.OffsetDateTime)}),
      * so it never hydrates a managed entity. No-op when the link is absent or its value differs.
      */
-    default Uni<Void> archiveClassification(Mutiny.StatelessSession session, Enum<?> classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> archiveClassification(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return archiveClassification(session, classificationName.toString(), value, system, identityToken);
     }
 
@@ -432,7 +710,12 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
      * via a bulk HQL {@code UPDATE} ({@link SCDLinkMaintenance#retireActiveRow(Mutiny.StatelessSession, Object, UUID, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag, java.time.OffsetDateTime)}),
      * so it never hydrates a managed entity. No-op when the link is absent or its value differs.
      */
-    default Uni<Void> archiveClassification(Mutiny.StatelessSession session, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> archiveClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return closeClassificationStateless(session, classificationName, value, true, system, identityToken);
     }
 
@@ -441,7 +724,12 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
      * closes the active classification link by stamping the <em>deleted</em> active-flag + effective-to date
      * via the same stateless bulk {@code UPDATE}. No-op when the link is absent or its value differs.
      */
-    default Uni<Void> removeClassification(Mutiny.StatelessSession session, Enum<?> classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> removeClassification(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return removeClassification(session, classificationName.toString(), value, system, identityToken);
     }
 
@@ -450,20 +738,35 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
      * closes the active classification link by stamping the <em>deleted</em> active-flag + effective-to date
      * via the same stateless bulk {@code UPDATE}. No-op when the link is absent or its value differs.
      */
-    default Uni<Void> removeClassification(Mutiny.StatelessSession session, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> removeClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return closeClassificationStateless(session, classificationName, value, false, system, identityToken);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Uni<Void> closeClassificationStateless(Mutiny.StatelessSession session, String classificationName, String value, boolean archive, ISystems<?, ?> system, UUID... identityToken) {
+    private Uni<Void> closeClassificationStateless(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String value,
+            boolean archive,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?> tableForClassification =
-                (IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?>) get(getClassificationsRelationshipClass());
+                (IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?>)
+                        get(getClassificationsRelationshipClass());
         IClassificationService<?> classificationService = get(IClassificationService.class);
         IActiveFlagService<?> flagService = get(IActiveFlagService.class);
-        final com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise = system.getEnterprise();
+        final com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?>
+                enterprise = system.getEnterprise();
 
-        return classificationService.find(session, classificationName, system, identityToken)
-                .chain(classification -> tableForClassification.builder(session)
+        return classificationService
+                .find(session, classificationName, system, identityToken)
+                .chain(classification -> tableForClassification
+                        .builder(session)
                         .findLink((J) this, classification, null)
                         .inActiveRange()
                         .inDateRange()
@@ -473,13 +776,21 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
                         .onFailure(NoResultException.class)
                         .recoverWithItem((Object) null)
                         .chain(existingObj -> {
-                            IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?> existing =
-                                    (IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?>) existingObj;
+                            IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?>
+                                    existing =
+                                            (IWarehouseRelationshipClassificationTable<
+                                                            ?, ?, J, IClassification<?, ?>, UUID, ?>)
+                                                    existingObj;
                             if (existing == null || !Strings.nullToEmpty(value).equals(existing.getValue())) {
                                 return Uni.createFrom().voidItem();
                             }
-                            Uni<? extends com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag<?, ?>> flagUni =
-                                    archive ? flagService.getArchivedFlag(session, enterprise, identityToken)
+                            Uni<
+                                            ? extends
+                                                    com.guicedee.activitymaster.fsdm.client.services.builders.warehouse
+                                                                    .activeflag.IActiveFlag<
+                                                            ?, ?>>
+                                    flagUni = archive
+                                            ? flagService.getArchivedFlag(session, enterprise, identityToken)
                                             : flagService.getDeletedFlag(session, enterprise, identityToken);
                             // Close the row with a stateless full-row UPDATE by id (session.update) rather than a
                             // bulk HQL mutation: on a Mutiny.StatelessSession createMutationQuery(HQL) trips a JPMS
@@ -500,7 +811,12 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
      * Stateless variant of {@link #updateClassification(Mutiny.StatelessSession, String, String, ISystems, UUID...)} —
      * SCD retire+reinsert only when the classification link already exists (no-op if absent or unchanged).
      */
-    default Uni<Void> updateClassification(Mutiny.StatelessSession session, Enum<?> classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> updateClassification(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return updateClassification(session, classificationName.toString(), value, system, identityToken);
     }
 
@@ -508,7 +824,12 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
      * Stateless variant of {@link #updateClassification(Mutiny.StatelessSession, String, String, ISystems, UUID...)} —
      * SCD retire+reinsert only when the classification link already exists (no-op if absent or unchanged).
      */
-    default Uni<Void> updateClassification(Mutiny.StatelessSession session, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> updateClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return updateClassificationStateless(session, classificationName, value, system, identityToken);
     }
 
@@ -516,7 +837,13 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
      * Concept-narrowed stateless variant. The stateless prepped {@code find} resolves by name (unique within a
      * system), so the {@code concept} narrows nothing extra here and is accepted only for API parity.
      */
-    default Uni<Void> updateClassification(Mutiny.StatelessSession session, Enum<?> classificationName, EnterpriseClassificationDataConcepts concept, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> updateClassification(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            EnterpriseClassificationDataConcepts concept,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return updateClassification(session, classificationName.toString(), concept, value, system, identityToken);
     }
 
@@ -524,20 +851,34 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
      * Concept-narrowed stateless variant. The stateless prepped {@code find} resolves by name (unique within a
      * system), so the {@code concept} narrows nothing extra here and is accepted only for API parity.
      */
-    default Uni<Void> updateClassification(Mutiny.StatelessSession session, String classificationName, EnterpriseClassificationDataConcepts concept, String value, ISystems<?, ?> system, UUID... identityToken) {
+    default Uni<Void> updateClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            EnterpriseClassificationDataConcepts concept,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return updateClassificationStateless(session, classificationName, value, system, identityToken);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Uni<Void> updateClassificationStateless(Mutiny.StatelessSession session, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    private Uni<Void> updateClassificationStateless(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         IClassificationService<?> classificationService = get(IClassificationService.class);
         IActiveFlagService<?> flagService = get(IActiveFlagService.class);
         com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> sts =
                 get(com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
-        final com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise = system.getEnterprise();
+        final com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?>
+                enterprise = system.getEnterprise();
 
-        return classificationService.find(session, classificationName, system, identityToken)
-                .chain(classification -> get(getClassificationsRelationshipClass()).builder(session)
+        return classificationService
+                .find(session, classificationName, system, identityToken)
+                .chain(classification -> get(getClassificationsRelationshipClass())
+                        .builder(session)
                         .findLink((J) this, classification, null)
                         .inActiveRange()
                         .inDateRange()
@@ -547,35 +888,73 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
                         .onFailure(NoResultException.class)
                         .recoverWithItem((Object) null)
                         .chain(resultObj -> {
-                            IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?> existing =
-                                    (IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?>) resultObj;
-                            if (existing == null || SCDLinkMaintenance.unchangedBySameSystem(existing.getValue(), value, existing.getOriginalSourceSystemID(), system.getId())) {
+                            IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?>
+                                    existing =
+                                            (IWarehouseRelationshipClassificationTable<
+                                                            ?, ?, J, IClassification<?, ?>, UUID, ?>)
+                                                    resultObj;
+                            if (existing == null
+                                    || SCDLinkMaintenance.unchangedBySameSystem(
+                                            existing.getValue(),
+                                            value,
+                                            existing.getOriginalSourceSystemID(),
+                                            system.getId())) {
                                 return Uni.createFrom().voidItem();
                             }
-                            return flagService.getArchivedFlag(session, enterprise, identityToken)
-                                    .chain(archivedFlag -> SCDLinkMaintenance.retireActiveRow(session, (IWarehouseRelationshipTable) existing, existing.getId(), archivedFlag, convertToUTCDateTime(com.entityassist.RootEntity.getNow())))
-                                    .chain(() -> flagService.getActiveFlag(session, enterprise, identityToken).chain(activeFlag -> {
-                                        IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?> newRow =
-                                                (IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?>) get(getClassificationsRelationshipClass());
-                                        newRow.setEnterpriseID(enterprise);
-                                        newRow.setActiveFlagID(activeFlag);
-                                        newRow.setSystemID(system);
-                                        newRow.setOriginalSourceSystemID(system.getId());
-                                        newRow.setOriginalSourceSystemUniqueID(existing.getId());
-                                        newRow.setClassificationID(classification);
-                                        newRow.setValue(Strings.nullToEmpty(value));
-                                        newRow.setEffectiveFromDate(convertToUTCDateTime(com.entityassist.RootEntity.getNow()));
-                                        newRow.setEffectiveToDate(EndOfTime.atOffset(ZoneOffset.UTC));
-                                        com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable core =
-                                                (com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable) newRow;
-                                        return configureForClassification(session, newRow, classification, system)
-                                                .chain(() -> SCDLinkMaintenance.insertReplacement(session, newRow))
-                                                .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                                        .chain(tokens -> core.createDefaultSecurity(session, system, enterprise, activeFlag, tokens, identityToken))
-                                                        .onFailure().recoverWithItem(0L))
-                                                .replaceWithVoid();
-                                    }));
+                            return flagService
+                                    .getArchivedFlag(session, enterprise, identityToken)
+                                    .chain(archivedFlag -> SCDLinkMaintenance.retireActiveRow(
+                                            session,
+                                            (IWarehouseRelationshipTable) existing,
+                                            existing.getId(),
+                                            archivedFlag,
+                                            convertToUTCDateTime(com.entityassist.RootEntity.getNow())))
+                                    .chain(() -> flagService
+                                            .getActiveFlag(session, enterprise, identityToken)
+                                            .chain(activeFlag -> {
+                                                IWarehouseRelationshipClassificationTable<
+                                                                ?, ?, J, IClassification<?, ?>, UUID, ?>
+                                                        newRow =
+                                                                (IWarehouseRelationshipClassificationTable<
+                                                                                ?,
+                                                                                ?,
+                                                                                J,
+                                                                                IClassification<?, ?>,
+                                                                                UUID,
+                                                                                ?>)
+                                                                        get(getClassificationsRelationshipClass());
+                                                newRow.setEnterpriseID(enterprise);
+                                                newRow.setActiveFlagID(activeFlag);
+                                                newRow.setSystemID(system);
+                                                newRow.setOriginalSourceSystemID(system.getId());
+                                                newRow.setOriginalSourceSystemUniqueID(existing.getId());
+                                                newRow.setClassificationID(classification);
+                                                newRow.setValue(Strings.nullToEmpty(value));
+                                                newRow.setEffectiveFromDate(
+                                                        convertToUTCDateTime(com.entityassist.RootEntity.getNow()));
+                                                newRow.setEffectiveToDate(EndOfTime.atOffset(ZoneOffset.UTC));
+                                                com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base
+                                                                .IWarehouseCoreTable
+                                                        core = (com.guicedee.activitymaster.fsdm.client.services
+                                                                        .builders.warehouse.base.IWarehouseCoreTable)
+                                                                newRow;
+                                                return configureForClassification(
+                                                                session, newRow, classification, system)
+                                                        .chain(() ->
+                                                                SCDLinkMaintenance.insertReplacement(session, newRow))
+                                                        .chain(() -> sts.resolveDefaultGroupFolderTokens(
+                                                                        session, system, identityToken)
+                                                                .chain(tokens -> core.createDefaultSecurity(
+                                                                        session,
+                                                                        system,
+                                                                        enterprise,
+                                                                        activeFlag,
+                                                                        tokens,
+                                                                        identityToken))
+                                                                .onFailure()
+                                                                .recoverWithItem(0L))
+                                                        .replaceWithVoid();
+                                            }));
                         }));
     }
 }
-

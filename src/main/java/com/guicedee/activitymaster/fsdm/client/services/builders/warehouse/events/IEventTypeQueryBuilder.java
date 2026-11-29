@@ -7,7 +7,6 @@ import com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderFl
 
 import java.util.UUID;
 
-
 /**
  * Query builder for Event Types.
  *
@@ -15,11 +14,7 @@ import java.util.UUID;
  * @param <E> The type of the event type entity
  */
 public interface IEventTypeQueryBuilder<J extends IEventTypeQueryBuilder<J, E>, E extends IEventType<E, J>>
-		extends IQueryBuilderDefault<J, E, UUID>,
-		        IQueryBuilderFlags<J,E, UUID>,
-		        IQueryBuilderEnterprise<J,E, UUID>,
-		        IQueryBuilderClassifications<J,E, UUID>
-{
-
-	
-}
+        extends IQueryBuilderDefault<J, E, UUID>,
+                IQueryBuilderFlags<J, E, UUID>,
+                IQueryBuilderEnterprise<J, E, UUID>,
+                IQueryBuilderClassifications<J, E, UUID> {}

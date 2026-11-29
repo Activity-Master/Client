@@ -11,8 +11,5 @@ import java.util.UUID;
  * @param <J> The entity type
  * @param <Q> The query builder type
  */
-public interface IResourceItemType<J extends IResourceItemType<J, Q>,
-		Q extends IResourceItemTypeQueryBuilder<Q, J>>
-		extends IWarehouseNameAndDescriptionTable<J,Q, UUID>
-{
-}
+public interface IResourceItemType<J extends IResourceItemType<J, Q>, Q extends IResourceItemTypeQueryBuilder<Q, J>>
+        extends IWarehouseNameAndDescriptionTable<J, Q, UUID> {}

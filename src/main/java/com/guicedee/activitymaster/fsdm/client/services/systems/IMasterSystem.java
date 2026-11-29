@@ -19,22 +19,21 @@ import java.util.*;
  *
  * @param <J>
  */
-public interface IMasterSystem<J extends IMasterSystem<J>>
-        extends IDefaultService<J>, IProgressable
-{
+public interface IMasterSystem<J extends IMasterSystem<J>> extends IDefaultService<J>, IProgressable {
     /**
      * Stateless variant of {@link #registerSystem(Mutiny.StatelessSession, IEnterprise)} — find-or-creates this
      * system's {@code Systems} row and registers it (security token + system involved party) entirely on a
      * {@link Mutiny.StatelessSession}, composing the stateless {@code ISystemsService.create} +
      * {@code findSystem} + {@code registerNewSystem}. Systems that need bespoke registration logic override.
      */
-    default Uni<ISystems<?, ?>> registerSystem(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise)
-    {
+    default Uni<ISystems<?, ?>> registerSystem(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
         ISystemsService<?> systemsService = IGuiceContext.get(ISystemsService.class);
-        return systemsService.create(session, enterprise, getSystemName(), getSystemDescription())
-                             .chain(system -> systemsService.findSystem(session, enterprise, getSystemName())
-                                                            .chain(sys -> systemsService.registerNewSystem(session, enterprise, sys))
-                                                            .replaceWith(system));
+        return systemsService
+                .create(session, enterprise, getSystemName(), getSystemDescription())
+                .chain(system -> systemsService
+                        .findSystem(session, enterprise, getSystemName())
+                        .chain(sys -> systemsService.registerNewSystem(session, enterprise, sys))
+                        .replaceWith(system));
     }
 
     /**
@@ -53,11 +52,10 @@ public interface IMasterSystem<J extends IMasterSystem<J>>
      * It returns a <em>failed</em> {@code Uni} (not a synchronous throw) so the reactive
      * {@code onFailure(UnsupportedOperationException.class)} fallback in the install loop engages cleanly.
      */
-    default Uni<Void> createDefaults(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise)
-    {
+    default Uni<Void> createDefaults(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
         return Uni.createFrom()
-                  .failure(new UnsupportedOperationException(
-                          "System '" + getSystemName() + "' has no stateless createDefaults; falling back to the Mutiny.StatelessSession overload"));
+                .failure(new UnsupportedOperationException("System '" + getSystemName()
+                        + "' has no stateless createDefaults; falling back to the Mutiny.StatelessSession overload"));
     }
 
     int totalTasks();
@@ -67,22 +65,25 @@ public interface IMasterSystem<J extends IMasterSystem<J>>
      * on a {@link Mutiny.StatelessSession} via the scalar id projection. Systems with reactive post-startup
      * work override this.
      */
-    default Uni<Void> postStartup(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise)
-    {
+    default Uni<Void> postStartup(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
         // Validate the system resolves via the scalar id projection. If it is NOT yet registered (NoResult)
         // — e.g. a system added since the database was first provisioned, or the app-boot/loadSystems flow
         // running against an existing enterprise that never installed this system — self-heal by registering
         // it now. registerSystem's own failure is NOT swallowed: it propagates so a genuine registration
         // problem surfaces loudly. We therefore never continue startup with a system that has no Systems row:
         // either it already resolved, or it was successfully registered here, or startup fails with the error.
-        return getSystemId(session, enterprise).replaceWithVoid()
-                                               .onFailure(NoResultException.class)
-                                               .recoverWithUni(_ -> registerSystem(session, enterprise)
-                                                       .onFailure()
-                                                       .invoke(t -> LogManager.getLogger()
-                                                                              .error("System '{}' was not registered and could not be auto-registered during post-startup: {}",
-                                                                                     getSystemName(), t.getMessage(), t))
-                                                       .replaceWithVoid());
+        return getSystemId(session, enterprise)
+                .replaceWithVoid()
+                .onFailure(NoResultException.class)
+                .recoverWithUni(_ -> registerSystem(session, enterprise)
+                        .onFailure()
+                        .invoke(t -> LogManager.getLogger()
+                                .error(
+                                        "System '{}' was not registered and could not be auto-registered during post-startup: {}",
+                                        getSystemName(),
+                                        t.getMessage(),
+                                        t))
+                        .replaceWithVoid());
     }
 
     Uni<ISystems<?, ?>> getSystem(Mutiny.StatelessSession session, String enterpriseName);
@@ -95,10 +96,8 @@ public interface IMasterSystem<J extends IMasterSystem<J>>
      * Resolves through the {@link ISystemsService} stateless system-existence lookup (a pure
      * {@code Systems}-entity query), so it needs no persistence context.
      */
-    default Uni<Boolean> hasSystemInstalled(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise)
-    {
-        return IGuiceContext.get(ISystemsService.class)
-                            .doesSystemExist(session, enterprise, getSystemName());
+    default Uni<Boolean> hasSystemInstalled(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
+        return IGuiceContext.get(ISystemsService.class).doesSystemExist(session, enterprise, getSystemName());
     }
 
     /**
@@ -110,10 +109,8 @@ public interface IMasterSystem<J extends IMasterSystem<J>>
      * with eager associations); use a {@link Mutiny.StatelessSession} via {@link #getSystem(Mutiny.StatelessSession, String)}
      * when the entity itself is required.
      */
-    default Uni<UUID> getSystemId(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise)
-    {
-        return IGuiceContext.get(ISystemsService.class)
-                            .findSystemId(session, enterprise, getSystemName());
+    default Uni<UUID> getSystemId(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
+        return IGuiceContext.get(ISystemsService.class).findSystemId(session, enterprise, getSystemName());
     }
 
     String getSystemName();
@@ -121,13 +118,12 @@ public interface IMasterSystem<J extends IMasterSystem<J>>
     String getSystemDescription();
 
     @SuppressWarnings({"UnnecessaryLocalVariable", "rawtypes", "unchecked"})
-    static @NotNull Set<IMasterSystem<?>> allSystems()
-    {
+    static @NotNull Set<IMasterSystem<?>> allSystems() {
         Set iActivityMasterSystems = IGuiceContext.loaderToSet(ServiceLoader.load(IMasterSystem.class));
         for (Object registration : iActivityMasterSystems)
             if (registration instanceof IMasterPlugin<?>)
-                throw new IllegalStateException("A plugin cannot be an ActivityMaster System: " + registration.getClass().getName());
+                throw new IllegalStateException("A plugin cannot be an ActivityMaster System: "
+                        + registration.getClass().getName());
         return iActivityMasterSystems;
     }
-
 }

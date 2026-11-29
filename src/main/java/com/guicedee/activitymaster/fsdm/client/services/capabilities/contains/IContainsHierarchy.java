@@ -26,222 +26,268 @@ import java.util.UUID;
 import static com.guicedee.activitymaster.fsdm.client.services.classifications.DefaultClassifications.*;
 import static com.guicedee.client.IGuiceContext.*;
 
-public interface IContainsHierarchy<J extends IWarehouseBaseTable<J, ?, I>, I extends java.util.UUID>
-{
-  private String getHierarchyRelationshipTable()
-  {
-    // The self-hierarchy join entity is named <EntityClass>X<EntityClass>. Derive the suffix from the
-    // entity's simple class name rather than its table name: the table name may be lower-cased (e.g.
-    // ResourceItem -> "resourceitem"), which produced an invalid class name (ResourceItemXresourceitem)
-    // and a NoClassDefFoundError ("wrong name"). The simple class name preserves the correct casing.
-    String className = getClass().getCanonicalName() + "X" + getClass().getSimpleName();
+public interface IContainsHierarchy<J extends IWarehouseBaseTable<J, ?, I>, I extends java.util.UUID> {
+    private String getHierarchyRelationshipTable() {
+        // The self-hierarchy join entity is named <EntityClass>X<EntityClass>. Derive the suffix from the
+        // entity's simple class name rather than its table name: the table name may be lower-cased (e.g.
+        // ResourceItem -> "resourceitem"), which produced an invalid class name (ResourceItemXresourceitem)
+        // and a NoClassDefFoundError ("wrong name"). The simple class name preserves the correct casing.
+        String className = getClass().getCanonicalName() + "X" + getClass().getSimpleName();
 
-    return className;
-  }
-
-  private Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> getHierarchyRelationshipTableClass()
-  {
-    String joinTableName = getHierarchyRelationshipTable();
-    try
-    {
-      //noinspection unchecked
-      return (Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>>) Class.forName(joinTableName);
+        return className;
     }
-    catch (ClassNotFoundException e)
-    {
-      throw new RuntimeException("Cannot find hierarchy linked class - " + joinTableName, e);
+
+    private Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>>
+            getHierarchyRelationshipTableClass() {
+        String joinTableName = getHierarchyRelationshipTable();
+        try {
+            //noinspection unchecked
+            return (Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>>)
+                    Class.forName(joinTableName);
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException("Cannot find hierarchy linked class - " + joinTableName, e);
+        }
     }
-  }
 
-  /**
-   * Stateless variant of {@link #archiveChild(Mutiny.StatelessSession, IWarehouseTable, String, String, ISystems, UUID...)}
-   * — finds the active hierarchy link on a {@link Mutiny.StatelessSession} and closes it via the link's stateless
-   * {@code archive} (full-row {@code session.update}). No-op when the link is absent.
-   */
-  @SuppressWarnings({"unchecked", "rawtypes"})
-  default Uni<J> archiveChild(Mutiny.StatelessSession session, IWarehouseTable<?, ?, ? extends Serializable, ?> child, String classificationName, String hierarchyValue, ISystems<?, ?> system, UUID... identifyingToken)
-  {
-    J me = (J) this;
-    Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> hierarchyTable = getHierarchyRelationshipTableClass();
-    IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> linkTable = get(hierarchyTable);
+    /**
+     * Stateless variant of {@link #archiveChild(Mutiny.StatelessSession, IWarehouseTable, String, String, ISystems, UUID...)}
+     * — finds the active hierarchy link on a {@link Mutiny.StatelessSession} and closes it via the link's stateless
+     * {@code archive} (full-row {@code session.update}). No-op when the link is absent.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    default Uni<J> archiveChild(
+            Mutiny.StatelessSession session,
+            IWarehouseTable<?, ?, ? extends Serializable, ?> child,
+            String classificationName,
+            String hierarchyValue,
+            ISystems<?, ?> system,
+            UUID... identifyingToken) {
+        J me = (J) this;
+        Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> hierarchyTable =
+                getHierarchyRelationshipTableClass();
+        IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> linkTable = get(hierarchyTable);
 
-    if (Strings.isNullOrEmpty(classificationName))
-    {
-      classificationName = HierarchyTypeClassification.toString();
+        if (Strings.isNullOrEmpty(classificationName)) {
+            classificationName = HierarchyTypeClassification.toString();
+        }
+        IEnterprise<?, ?> enterprise = system.getEnterprise();
+        final String finalClassificationName = classificationName;
+
+        return linkTable
+                .builder(session)
+                .findLink(me, (J) child, hierarchyValue)
+                .inActiveRange()
+                .inDateRange()
+                .withClassification(finalClassificationName, system)
+                .withEnterprise(enterprise)
+                .get()
+                .onItem()
+                .transformToUni(exists -> {
+                    if (exists != null) {
+                        IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> table =
+                                (IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>) exists;
+                        return (Uni<J>)
+                                table.archive(session, system, identifyingToken).replaceWith(me);
+                    }
+                    return Uni.createFrom().item(me);
+                })
+                .onFailure()
+                .recoverWithItem(me);
     }
-    IEnterprise<?, ?> enterprise = system.getEnterprise();
-    final String finalClassificationName = classificationName;
 
-    return linkTable.builder(session)
-               .findLink(me, (J) child, hierarchyValue)
-               .inActiveRange()
-               .inDateRange()
-               .withClassification(finalClassificationName, system)
-               .withEnterprise(enterprise)
-               .get()
-               .onItem().transformToUni(exists -> {
-                 if (exists != null)
-                 {
-                   IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> table = (IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>) exists;
-                   return (Uni<J>) table.archive(session, system, identifyingToken)
-                           .replaceWith(me);
-                 }
-                 return Uni.createFrom().item(me);
-               })
-               .onFailure()
-               .recoverWithItem(me);
-  }
+    /**
+     * Stateless variant of {@link #addChild(Mutiny.StatelessSession, IWarehouseTable, String, String, ISystems, UUID...)}.
+     * <p>
+     * Existence is checked with a scalar {@code getCount()} (never hydrating the {@code @Cacheable} link
+     * entity, which a stateless session cannot assemble). The active flag is resolved explicitly (the prepped
+     * stateless {@code system} carries a {@code null} eager active-flag association), the link row is written
+     * with {@code session.insert(...)}, and its default-security matrix is provisioned through the stateless
+     * {@code resolveDefaultGroupFolderTokens} + {@code createDefaultSecurity} path.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    @NotNull
+    default Uni<J> addChild(
+            Mutiny.StatelessSession session,
+            IWarehouseTable<?, ?, ? extends Serializable, ?> child,
+            String classificationName,
+            String hierarchyValue,
+            ISystems<?, ?> system,
+            UUID... identifyingToken) {
+        J me = (J) this;
+        Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> hierarchyTable =
+                getHierarchyRelationshipTableClass();
+        IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> linkTable = get(hierarchyTable);
 
+        IClassificationService<?> service = get(IClassificationService.class);
+        if (Strings.isNullOrEmpty(classificationName)) {
+            classificationName = HierarchyTypeClassification.toString();
+        }
+        final String finalClassificationName = classificationName;
+        IEnterprise<?, ?> ent = system.getEnterprise();
 
-  /**
-   * Stateless variant of {@link #addChild(Mutiny.StatelessSession, IWarehouseTable, String, String, ISystems, UUID...)}.
-   * <p>
-   * Existence is checked with a scalar {@code getCount()} (never hydrating the {@code @Cacheable} link
-   * entity, which a stateless session cannot assemble). The active flag is resolved explicitly (the prepped
-   * stateless {@code system} carries a {@code null} eager active-flag association), the link row is written
-   * with {@code session.insert(...)}, and its default-security matrix is provisioned through the stateless
-   * {@code resolveDefaultGroupFolderTokens} + {@code createDefaultSecurity} path.
-   */
-  @SuppressWarnings({"unchecked", "rawtypes"})
-  @NotNull
-  default Uni<J> addChild(Mutiny.StatelessSession session, IWarehouseTable<?, ?, ? extends Serializable, ?> child, String classificationName, String hierarchyValue, ISystems<?, ?> system, UUID... identifyingToken)
-  {
-    J me = (J) this;
-    Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> hierarchyTable = getHierarchyRelationshipTableClass();
-    IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> linkTable = get(hierarchyTable);
-
-    IClassificationService<?> service = get(IClassificationService.class);
-    if (Strings.isNullOrEmpty(classificationName))
-    {
-      classificationName = HierarchyTypeClassification.toString();
-    }
-    final String finalClassificationName = classificationName;
-    IEnterprise<?, ?> ent = system.getEnterprise();
-
-    return service.find(session, finalClassificationName, system, identifyingToken)
-               .chain(classification -> linkTable.builder(session)
-                          .findLink(me, (J) child, hierarchyValue)
-                          .inActiveRange()
-                          .inDateRange()
-                          .withClassification(finalClassificationName, system)
-                          .withEnterprise(ent)
-                          .getCount()
-                          .chain(existing -> {
-                            if (existing != null && existing > 0)
-                            {
-                              return Uni.createFrom().item(me);
+        return service.find(session, finalClassificationName, system, identifyingToken)
+                .chain(classification -> linkTable
+                        .builder(session)
+                        .findLink(me, (J) child, hierarchyValue)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withClassification(finalClassificationName, system)
+                        .withEnterprise(ent)
+                        .getCount()
+                        .chain(existing -> {
+                            if (existing != null && existing > 0) {
+                                return Uni.createFrom().item(me);
                             }
                             IActiveFlagService<?> afs = get(IActiveFlagService.class);
                             ISecurityTokenService<?> sts = get(ISecurityTokenService.class);
                             return afs.getActiveFlag(session, ent, identifyingToken)
-                                       .chain(af -> {
-                                         linkTable.setSystemID(system);
-                                         linkTable.setActiveFlagID((IActiveFlag<?, ?>) af);
-                                         linkTable.setOriginalSourceSystemID(system.getId());
-                                         linkTable.setEnterpriseID(ent);
-                                         linkTable.setClassificationID(classification);
-                                         linkTable.setValue(Strings.nullToEmpty(hierarchyValue));
-                                         configureNewHierarchyItem(linkTable, me, (J) child, hierarchyValue);
-                                         return session.insert(linkTable)
-                                                    .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identifyingToken)
-                                                               .chain(tokens -> ((IWarehouseCoreTable) linkTable)
-                                                                          .createDefaultSecurity(session, system, ent, af, tokens))
-                                                               .onFailure().recoverWithItem(0L))
-                                                    .replaceWith(me);
-                                       });
-                          }));
-  }
+                                    .chain(af -> {
+                                        linkTable.setSystemID(system);
+                                        linkTable.setActiveFlagID((IActiveFlag<?, ?>) af);
+                                        linkTable.setOriginalSourceSystemID(system.getId());
+                                        linkTable.setEnterpriseID(ent);
+                                        linkTable.setClassificationID(classification);
+                                        linkTable.setValue(Strings.nullToEmpty(hierarchyValue));
+                                        configureNewHierarchyItem(linkTable, me, (J) child, hierarchyValue);
+                                        return session.insert(linkTable)
+                                                .chain(() -> sts.resolveDefaultGroupFolderTokens(
+                                                                session, system, identifyingToken)
+                                                        .chain(tokens -> ((IWarehouseCoreTable) linkTable)
+                                                                .createDefaultSecurity(
+                                                                        session, system, ent, af, tokens))
+                                                        .onFailure()
+                                                        .recoverWithItem(0L))
+                                                .replaceWith(me);
+                                    });
+                        }));
+    }
 
-  void configureNewHierarchyItem(IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> newLink, J parent, J child, String value);
+    void configureNewHierarchyItem(
+            IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> newLink, J parent, J child, String value);
 
-  // =============================================================================================
-  // Stateless (Mutiny.StatelessSession) read twins. The hierarchy query builder is session-polymorphic
-  // and the bodies use system.getEnterprise() (no session.fetch), so these are verbatim session swaps.
-  // addChild already has a stateless overload above; archiveChild (a close-mutation via table.archive)
-  // is intentionally not twinned here.
-  // =============================================================================================
+    // =============================================================================================
+    // Stateless (Mutiny.StatelessSession) read twins. The hierarchy query builder is session-polymorphic
+    // and the bodies use system.getEnterprise() (no session.fetch), so these are verbatim session swaps.
+    // addChild already has a stateless overload above; archiveChild (a close-mutation via table.archive)
+    // is intentionally not twinned here.
+    // =============================================================================================
 
-  @SuppressWarnings("unchecked")
-  default Uni<J> findParent(Mutiny.StatelessSession session, String hierarchyValue, String classificationName, ISystems<?, ?> system, UUID... identifyingToken)
-  {
-    Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> hierarchyTable = getHierarchyRelationshipTableClass();
-    IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> linkTable = get(hierarchyTable);
-    final String finalHierarchyValue = Strings.isNullOrEmpty(hierarchyValue) ? null : hierarchyValue;
-    final String finalClassificationName = Strings.isNullOrEmpty(classificationName) ? HierarchyTypeClassification.toString() : classificationName;
-    return (Uni) linkTable.builder(session)
-                     .findLink(null, (J) this, null)
-                     .inActiveRange()
-                     .withClassification(finalClassificationName, system)
-                     .inDateRange()
-                     .withValue(finalHierarchyValue)
-                     .canRead(system, identifyingToken)
-                     .withEnterprise(system.getEnterprise())
-                     .get()
-                     .onItem().transform(exists -> {
-                       IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> q = (IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>) exists;
-                       return q.getPrimary();
-                     })
-                     .onFailure(NoResultException.class).recoverWithItem(() -> null);
-  }
+    @SuppressWarnings("unchecked")
+    default Uni<J> findParent(
+            Mutiny.StatelessSession session,
+            String hierarchyValue,
+            String classificationName,
+            ISystems<?, ?> system,
+            UUID... identifyingToken) {
+        Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> hierarchyTable =
+                getHierarchyRelationshipTableClass();
+        IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> linkTable = get(hierarchyTable);
+        final String finalHierarchyValue = Strings.isNullOrEmpty(hierarchyValue) ? null : hierarchyValue;
+        final String finalClassificationName =
+                Strings.isNullOrEmpty(classificationName) ? HierarchyTypeClassification.toString() : classificationName;
+        return (Uni) linkTable
+                .builder(session)
+                .findLink(null, (J) this, null)
+                .inActiveRange()
+                .withClassification(finalClassificationName, system)
+                .inDateRange()
+                .withValue(finalHierarchyValue)
+                .canRead(system, identifyingToken)
+                .withEnterprise(system.getEnterprise())
+                .get()
+                .onItem()
+                .transform(exists -> {
+                    IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> q =
+                            (IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>) exists;
+                    return q.getPrimary();
+                })
+                .onFailure(NoResultException.class)
+                .recoverWithItem(() -> null);
+    }
 
-  @SuppressWarnings("unchecked")
-  default Uni<IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> findParentLink(Mutiny.StatelessSession session, String hierarchyValue, String classificationName, ISystems<?, ?> system, UUID... identifyingToken)
-  {
-    Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> hierarchyTable = getHierarchyRelationshipTableClass();
-    IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> linkTable = get(hierarchyTable);
-    final String finalHierarchyValue = Strings.isNullOrEmpty(hierarchyValue) ? null : hierarchyValue;
-    final String finalClassificationName = Strings.isNullOrEmpty(classificationName) ? HierarchyTypeClassification.toString() : classificationName;
-    return (Uni) linkTable.builder(session)
-                     .findLink(null, (J) this, null)
-                     .inActiveRange()
-                     .withClassification(finalClassificationName, system)
-                     .inDateRange()
-                     .withValue(finalHierarchyValue)
-                     .canRead(system, identifyingToken)
-                     .withEnterprise(system.getEnterprise())
-                     .get()
-                     .onFailure(NoResultException.class).recoverWithItem(() -> null);
-  }
+    @SuppressWarnings("unchecked")
+    default Uni<IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> findParentLink(
+            Mutiny.StatelessSession session,
+            String hierarchyValue,
+            String classificationName,
+            ISystems<?, ?> system,
+            UUID... identifyingToken) {
+        Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> hierarchyTable =
+                getHierarchyRelationshipTableClass();
+        IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> linkTable = get(hierarchyTable);
+        final String finalHierarchyValue = Strings.isNullOrEmpty(hierarchyValue) ? null : hierarchyValue;
+        final String finalClassificationName =
+                Strings.isNullOrEmpty(classificationName) ? HierarchyTypeClassification.toString() : classificationName;
+        return (Uni) linkTable
+                .builder(session)
+                .findLink(null, (J) this, null)
+                .inActiveRange()
+                .withClassification(finalClassificationName, system)
+                .inDateRange()
+                .withValue(finalHierarchyValue)
+                .canRead(system, identifyingToken)
+                .withEnterprise(system.getEnterprise())
+                .get()
+                .onFailure(NoResultException.class)
+                .recoverWithItem(() -> null);
+    }
 
-  @SuppressWarnings("unchecked")
-  default Uni<List<IRelationshipValue<J, J, ?>>> findParents(Mutiny.StatelessSession session, String hierarchyValue, String classificationName, ISystems<?, ?> system, UUID... identifyingToken)
-  {
-    Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> hierarchyTable = getHierarchyRelationshipTableClass();
-    IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> linkTable = get(hierarchyTable);
-    final String finalHierarchyValue = Strings.isNullOrEmpty(hierarchyValue) ? null : hierarchyValue;
-    final String finalClassificationName = Strings.isNullOrEmpty(classificationName) ? HierarchyTypeClassification.toString() : classificationName;
-    return linkTable.builder(session)
-               .findLink(null, (J) this, finalHierarchyValue)
-               .inActiveRange()
-               .withClassification(finalClassificationName, system)
-               .inDateRange()
-               .canRead(system, identifyingToken)
-               .withEnterprise(system.getEnterprise())
-               .getAll()
-               .map(list -> (List<IRelationshipValue<J, J, ?>>) list);
-  }
+    @SuppressWarnings("unchecked")
+    default Uni<List<IRelationshipValue<J, J, ?>>> findParents(
+            Mutiny.StatelessSession session,
+            String hierarchyValue,
+            String classificationName,
+            ISystems<?, ?> system,
+            UUID... identifyingToken) {
+        Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> hierarchyTable =
+                getHierarchyRelationshipTableClass();
+        IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> linkTable = get(hierarchyTable);
+        final String finalHierarchyValue = Strings.isNullOrEmpty(hierarchyValue) ? null : hierarchyValue;
+        final String finalClassificationName =
+                Strings.isNullOrEmpty(classificationName) ? HierarchyTypeClassification.toString() : classificationName;
+        return linkTable
+                .builder(session)
+                .findLink(null, (J) this, finalHierarchyValue)
+                .inActiveRange()
+                .withClassification(finalClassificationName, system)
+                .inDateRange()
+                .canRead(system, identifyingToken)
+                .withEnterprise(system.getEnterprise())
+                .getAll()
+                .map(list -> (List<IRelationshipValue<J, J, ?>>) list);
+    }
 
-  default Uni<List<IRelationshipValue<J, J, ?>>> findChildren(Mutiny.StatelessSession session, Enum<?> classificationName, String hierarchyValue, ISystems<?, ?> system, UUID... identifyingToken)
-  {
-    return findChildren(session, classificationName.toString(), hierarchyValue, system, identifyingToken);
-  }
+    default Uni<List<IRelationshipValue<J, J, ?>>> findChildren(
+            Mutiny.StatelessSession session,
+            Enum<?> classificationName,
+            String hierarchyValue,
+            ISystems<?, ?> system,
+            UUID... identifyingToken) {
+        return findChildren(session, classificationName.toString(), hierarchyValue, system, identifyingToken);
+    }
 
-  @SuppressWarnings("unchecked")
-  default Uni<List<IRelationshipValue<J, J, ?>>> findChildren(Mutiny.StatelessSession session, String classificationName, String hierarchyValue, ISystems<?, ?> system, UUID... identifyingToken)
-  {
-    Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> hierarchyTable = getHierarchyRelationshipTableClass();
-    IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> linkTable = get(hierarchyTable);
-    final String finalHierarchyValue = Strings.isNullOrEmpty(hierarchyValue) ? null : hierarchyValue;
-    final String finalClassificationName = Strings.isNullOrEmpty(classificationName) ? HierarchyTypeClassification.toString() : classificationName;
-    return linkTable.builder(session)
-               .findLink((J) this, null, finalHierarchyValue)
-               .inActiveRange()
-               .withClassification(finalClassificationName, system)
-               .inDateRange()
-               .canRead(system, identifyingToken)
-               .withEnterprise(system.getEnterprise())
-               .getAll()
-               .map(list -> (List<IRelationshipValue<J, J, ?>>) list);
-  }
-
+    @SuppressWarnings("unchecked")
+    default Uni<List<IRelationshipValue<J, J, ?>>> findChildren(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String hierarchyValue,
+            ISystems<?, ?> system,
+            UUID... identifyingToken) {
+        Class<? extends IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?>> hierarchyTable =
+                getHierarchyRelationshipTableClass();
+        IWarehouseRelationshipClassificationTable<?, ?, J, J, I, ?> linkTable = get(hierarchyTable);
+        final String finalHierarchyValue = Strings.isNullOrEmpty(hierarchyValue) ? null : hierarchyValue;
+        final String finalClassificationName =
+                Strings.isNullOrEmpty(classificationName) ? HierarchyTypeClassification.toString() : classificationName;
+        return linkTable
+                .builder(session)
+                .findLink((J) this, null, finalHierarchyValue)
+                .inActiveRange()
+                .withClassification(finalClassificationName, system)
+                .inDateRange()
+                .canRead(system, identifyingToken)
+                .withEnterprise(system.getEnterprise())
+                .getAll()
+                .map(list -> (List<IRelationshipValue<J, J, ?>>) list);
+    }
 }

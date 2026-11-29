@@ -8,4 +8,3 @@ public enum ProductDataIncludes {
     Classifications,
     Resources
 }
-

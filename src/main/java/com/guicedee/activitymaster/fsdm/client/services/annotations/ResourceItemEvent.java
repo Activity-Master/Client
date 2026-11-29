@@ -10,19 +10,18 @@ import java.lang.annotation.*;
 @Target(ElementType.METHOD)
 @Inherited
 @Documented
-public @interface ResourceItemEvent
-{
-	/**
-	 * The action performed on the resource item.
-	 *
-	 * @return The event action
-	 */
-	EventAction value();
+public @interface ResourceItemEvent {
+    /**
+     * The action performed on the resource item.
+     *
+     * @return The event action
+     */
+    EventAction value();
 
-	/**
-	 * The classification name associated with the resource item event.
-	 *
-	 * @return The classification name, defaults to "NoClassification"
-	 */
-	String classificationName() default "NoClassification";
+    /**
+     * The classification name associated with the resource item event.
+     *
+     * @return The classification name, defaults to "NoClassification"
+     */
+    String classificationName() default "NoClassification";
 }

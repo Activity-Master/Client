@@ -10,19 +10,18 @@ import java.lang.annotation.*;
 @Target(ElementType.METHOD)
 @Inherited
 @Documented
-public @interface LogItemEvent
-{
-	/**
-	 * The action performed on the log item.
-	 *
-	 * @return The event action
-	 */
-	EventAction value();
+public @interface LogItemEvent {
+    /**
+     * The action performed on the log item.
+     *
+     * @return The event action
+     */
+    EventAction value();
 
-	/**
-	 * The classification name associated with the log item event.
-	 *
-	 * @return The classification name, defaults to "NoClassification"
-	 */
-	String classificationName() default "NoClassification";
+    /**
+     * The classification name associated with the log item event.
+     *
+     * @return The classification name, defaults to "NoClassification"
+     */
+    String classificationName() default "NoClassification";
 }

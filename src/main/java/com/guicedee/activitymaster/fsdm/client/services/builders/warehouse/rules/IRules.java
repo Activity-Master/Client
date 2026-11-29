@@ -14,16 +14,12 @@ import java.util.UUID;
  * @param <J> The entity type
  * @param <Q> The query builder type
  */
-public interface IRules<J extends IRules<J, Q>,
-		Q extends IRulesQueryBuilder<Q, J>>
-		extends IWarehouseBaseTable<J, Q, UUID>,
-		        IContainsNameAndDescription<J>,
-		        IContainsHierarchy<J,java.util.UUID>,
-		        IManageClassifications<J>,
-		        IManageRuleTypes<J>,
-		        IManageArrangements<J>,
-		        IManageProducts<J>,
-		        IManageResourceItems<J>
-{
-
-}
+public interface IRules<J extends IRules<J, Q>, Q extends IRulesQueryBuilder<Q, J>>
+        extends IWarehouseBaseTable<J, Q, UUID>,
+                IContainsNameAndDescription<J>,
+                IContainsHierarchy<J, java.util.UUID>,
+                IManageClassifications<J>,
+                IManageRuleTypes<J>,
+                IManageArrangements<J>,
+                IManageProducts<J>,
+                IManageResourceItems<J> {}

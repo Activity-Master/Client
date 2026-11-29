@@ -23,11 +23,8 @@ import java.util.UUID;
  * @param <I> The type of the entity identifier
  */
 @SuppressWarnings("unused")
-public interface IQueryBuilderSCD<J extends IQueryBuilderSCD<J, E, I>,
-                                         E extends ISCDEntity<E, J, I>,
-                                         I extends UUID>
-        extends IQueryBuilder<J, E, I>
-{
+public interface IQueryBuilderSCD<J extends IQueryBuilderSCD<J, E, I>, E extends ISCDEntity<E, J, I>, I extends UUID>
+        extends IQueryBuilder<J, E, I> {
 
     /**
      * A timestamp designating the end of time (2999-12-31), used for active records.
@@ -91,10 +88,8 @@ public interface IQueryBuilderSCD<J extends IQueryBuilderSCD<J, E, I>,
      * @param ldt The LocalDateTime to convert
      * @return The OffsetDateTime in UTC
      */
-    public static OffsetDateTime convertToUTCDateTime(LocalDateTime ldt)
-    {
-        if (ldt == null)
-        {
+    public static OffsetDateTime convertToUTCDateTime(LocalDateTime ldt) {
+        if (ldt == null) {
             return null;
         }
         ZonedDateTime zonedDateTime = ldt.atZone(ZoneId.systemDefault());
@@ -109,10 +104,8 @@ public interface IQueryBuilderSCD<J extends IQueryBuilderSCD<J, E, I>,
      * @param ldt The OffsetDateTime to convert
      * @return The LocalDateTime in the system default timezone
      */
-    public static LocalDateTime convertToLocalDateTime(OffsetDateTime ldt)
-    {
-        if (ldt == null)
-        {
+    public static LocalDateTime convertToLocalDateTime(OffsetDateTime ldt) {
+        if (ldt == null) {
             return null;
         }
         ZonedDateTime zonedDateTime = ldt.atZoneSameInstant(ZoneId.systemDefault());
@@ -126,10 +119,8 @@ public interface IQueryBuilderSCD<J extends IQueryBuilderSCD<J, E, I>,
      * @param zone The timezone to convert to
      * @return The LocalDateTime in the specified timezone
      */
-    public static LocalDateTime convertToLocalDateTime(OffsetDateTime ldt, ZoneId zone)
-    {
-        if (ldt == null)
-        {
+    public static LocalDateTime convertToLocalDateTime(OffsetDateTime ldt, ZoneId zone) {
+        if (ldt == null) {
             return null;
         }
         ZonedDateTime zonedDateTime = ldt.atZoneSameInstant(zone);
@@ -143,10 +134,8 @@ public interface IQueryBuilderSCD<J extends IQueryBuilderSCD<J, E, I>,
      * @param timezone The timezone ID to convert to
      * @return The LocalDateTime in the specified timezone
      */
-    public static LocalDateTime convertToLocalDateTime(OffsetDateTime ldt, String timezone)
-    {
-        if (ldt == null)
-        {
+    public static LocalDateTime convertToLocalDateTime(OffsetDateTime ldt, String timezone) {
+        if (ldt == null) {
             return null;
         }
         ZonedDateTime zonedDateTime = ldt.atZoneSameInstant(ZoneId.of(timezone));

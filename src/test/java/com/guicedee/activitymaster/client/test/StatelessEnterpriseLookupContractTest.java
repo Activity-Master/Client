@@ -22,13 +22,19 @@ import static org.junit.jupiter.api.Assertions.*;
 class StatelessEnterpriseLookupContractTest {
     @Test
     void distinctlyRejectsMissingServiceAndMissingReactiveResult() {
-        var noService = withEnterpriseProvider(() -> null, () -> assertThrows(IllegalStateException.class,
-                () -> IActivityMasterService.getIEnterprise(inertSession(), "offline-missing-service")));
+        var noService = withEnterpriseProvider(
+                () -> null,
+                () -> assertThrows(
+                        IllegalStateException.class,
+                        () -> IActivityMasterService.getIEnterprise(inertSession(), "offline-missing-service")));
         assertEquals("ActivityMaster stateless enterprise service unavailable", noService.getMessage());
         assertEquals("requireStatelessEnterpriseService", noService.getStackTrace()[0].getMethodName());
 
-        var noLookup = withEnterpriseProvider(() -> serviceReturning(null), () -> assertThrows(IllegalStateException.class,
-                () -> IActivityMasterService.getIEnterprise(inertSession(), "offline-null-lookup")));
+        var noLookup = withEnterpriseProvider(
+                () -> serviceReturning(null),
+                () -> assertThrows(
+                        IllegalStateException.class,
+                        () -> IActivityMasterService.getIEnterprise(inertSession(), "offline-null-lookup")));
         assertEquals("ActivityMaster stateless enterprise lookup unavailable", noLookup.getMessage());
         assertEquals("requireStatelessEnterpriseLookup", noLookup.getStackTrace()[0].getMethodName());
     }
@@ -37,16 +43,22 @@ class StatelessEnterpriseLookupContractTest {
     void preservesEnterpriseAndAnAdmittedEmptyResult() {
         UUID id = UUID.randomUUID();
         String foundKey = "offline-enterprise-" + id;
-        var enterprise = proxy(IEnterprise.class,(self,method,args) -> {
+        var enterprise = proxy(IEnterprise.class, (self, method, args) -> {
             if ("getId".equals(method.getName())) return id;
             throw new AssertionError("Unexpected enterprise call");
         });
         try {
-            var found = withEnterpriseProvider(() -> serviceReturning(Uni.createFrom().item(enterprise)),
-                    () -> IActivityMasterService.getIEnterprise(inertSession(), foundKey).await().atMost(Duration.ofSeconds(2)));
+            var found = withEnterpriseProvider(
+                    () -> serviceReturning(Uni.createFrom().item(enterprise)),
+                    () -> IActivityMasterService.getIEnterprise(inertSession(), foundKey)
+                            .await()
+                            .atMost(Duration.ofSeconds(2)));
             assertSame(enterprise, found);
-            var empty = withEnterpriseProvider(() -> serviceReturning(Uni.createFrom().nullItem()),
-                    () -> IActivityMasterService.getIEnterprise(inertSession(), "offline-empty-result").await().atMost(Duration.ofSeconds(2)));
+            var empty = withEnterpriseProvider(
+                    () -> serviceReturning(Uni.createFrom().nullItem()),
+                    () -> IActivityMasterService.getIEnterprise(inertSession(), "offline-empty-result")
+                            .await()
+                            .atMost(Duration.ofSeconds(2)));
             assertNull(empty);
         } finally {
             IActivityMasterService.ENTERPRISE_CACHE.remove(foundKey);
@@ -54,42 +66,44 @@ class StatelessEnterpriseLookupContractTest {
     }
 
     private static IEnterpriseService<?> serviceReturning(Uni<?> lookup) {
-        return proxy(IEnterpriseService.class,(self,method,args) -> {
+        return proxy(IEnterpriseService.class, (self, method, args) -> {
             if ("getEnterprise".equals(method.getName())) return lookup;
             throw new AssertionError("Unexpected enterprise service call");
         });
     }
 
     private static Mutiny.StatelessSession inertSession() {
-        return proxy(Mutiny.StatelessSession.class,(self,method,args) -> {
+        return proxy(Mutiny.StatelessSession.class, (self, method, args) -> {
             throw new AssertionError("This control must not access a database");
         });
     }
 
-    private static <T> T withEnterpriseProvider(Provider<IEnterpriseService<?>> provider, java.util.function.Supplier<T> body) {
+    private static <T> T withEnterpriseProvider(
+            Provider<IEnterpriseService<?>> provider, java.util.function.Supplier<T> body) {
         synchronized (IGuiceContext.contexts) {
             var injector = Guice.createInjector(new AbstractModule() {
-                @Override protected void configure() {
+                @Override
+                protected void configure() {
                     bind(IEnterpriseService.class).toProvider(provider::get);
                 }
             });
-            var temporary = proxy(IGuiceContext.class,(self,method,args) -> switch (method.getName()) {
+            var temporary = proxy(IGuiceContext.class, (self, method, args) -> switch (method.getName()) {
                 case "inject" -> injector;
                 case "existingInjector" -> Optional.empty();
                 default -> throw new AssertionError("This control must not start a global Guice context");
             });
-            var prior = IGuiceContext.contexts.put("default",temporary);
+            var prior = IGuiceContext.contexts.put("default", temporary);
             try {
                 return body.get();
             } finally {
-                if (prior == null) IGuiceContext.contexts.remove("default",temporary);
-                else IGuiceContext.contexts.replace("default",temporary,prior);
+                if (prior == null) IGuiceContext.contexts.remove("default", temporary);
+                else IGuiceContext.contexts.replace("default", temporary, prior);
             }
         }
     }
 
     private static <T> T proxy(Class<T> type, InvocationHandler handler) {
-        Object instance = Proxy.newProxyInstance(type.getClassLoader(),new Class<?>[]{type},(self,method,args) -> {
+        Object instance = Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] {type}, (self, method, args) -> {
             if (method.getDeclaringClass() == Object.class) {
                 return switch (method.getName()) {
                     case "toString" -> "InertEnterpriseContractFixture";
@@ -98,7 +112,7 @@ class StatelessEnterpriseLookupContractTest {
                     default -> throw new AssertionError("Unexpected Object method");
                 };
             }
-            return handler.invoke(self,method,args);
+            return handler.invoke(self, method, args);
         });
         return type.cast(instance);
     }

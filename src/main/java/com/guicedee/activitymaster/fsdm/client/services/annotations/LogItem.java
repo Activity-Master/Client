@@ -12,19 +12,18 @@ import static com.guicedee.activitymaster.fsdm.client.services.annotations.LogIt
 @Target({ElementType.METHOD, ElementType.PARAMETER})
 @Inherited
 @Documented
-public @interface LogItem
-{
-	/**
-	 * The classification name to assign to the resource item.
-	 *
-	 * @return The classification name
-	 */
-	String value();
+public @interface LogItem {
+    /**
+     * The classification name to assign to the resource item.
+     *
+     * @return The classification name
+     */
+    String value();
 
-	/**
-	 * The log item type.
-	 *
-	 * @return The log item type, defaults to Json
-	 */
-	LogItemTypes type() default Json;
+    /**
+     * The log item type.
+     *
+     * @return The log item type, defaults to Json
+     */
+    LogItemTypes type() default Json;
 }

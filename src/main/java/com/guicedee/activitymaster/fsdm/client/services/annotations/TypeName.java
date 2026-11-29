@@ -10,6 +10,4 @@ import java.lang.annotation.*;
 @Target({ElementType.METHOD, ElementType.PARAMETER})
 @Inherited
 @Documented
-public @interface TypeName
-{
-}
+public @interface TypeName {}
