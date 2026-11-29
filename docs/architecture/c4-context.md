@@ -3,7 +3,7 @@
 ```mermaid
 C4Context
     Person(client_dev, "Client Developer", "Integrates the Activity Master Client library into downstream services")
-    System(activity_master_client, "Activity Master Client (com.guicedee.activitymaster.fsdm.client)", "GuicedEE/Vert.x client exposing FSDM functionality through a reactive SPI")
+    System(activity_master_client, "Activity Master Client (com.guicedee.activitymaster.fsdm.client)", "Guiced/Vert.x client exposing FSDM functionality through a reactive SPI")
     System_Ext(guicedee, "Guiced Platform", "Provides GuicedInjection, lifecycle hooks, and SPI discovery used by the client")
     System_Ext(vertx, "Vert.x 5 Event Loop", "Reactive runtime powering Mutiny/Vert.x sessions accessed by the client")
     System_Ext(hibernate_reactive, "Hibernate Reactive 7", "Non-blocking persistence layer (Mutiny + persistence.xml configuration)")
