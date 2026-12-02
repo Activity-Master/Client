@@ -6,7 +6,7 @@ C4Context
     System(activity_master_client, "Activity Master Client (com.guicedee.activitymaster.fsdm.client)", "Guiced/Vert.x client exposing FSDM functionality through a reactive SPI")
     System_Ext(guicedee, "Guiced Platform", "Provides GuicedInjection, lifecycle hooks, and SPI discovery used by the client")
     System_Ext(vertx, "Vert.x 5 Event Loop", "Reactive runtime powering Mutiny/Vert.x sessions accessed by the client")
-    System_Ext(hibernate_reactive, "Hibernate Reactive 7", "Non-blocking persistence layer (Mutiny + persistence.xml configuration)")
+    System_Ext(hibernate_reactive, "Hibernate Reactive 5.1", "Non-blocking persistence layer (Mutiny + persistence.xml configuration)")
     System_Ext(postgres, "PostgreSQL Database", "Stores core FSDM entities (enterprises, systems, capabilities, tokens)")
     System_Ext(entity_assist, "Entity Assist Reactive", "Guiced-friendly ORM patterns used to model the FSDM domain")
     System_Ext(rules_repo, "Rules Repository Submodule", "adopts canonical RULES/GUIDES/GLOSSARY/IMPLEMENTATION for alignment")
@@ -23,5 +23,5 @@ C4Context
 ## Narrative
 - The **Activity Master Client** is a Guiced-aware library that exports a rich service API surface (`com.guicedee.activitymaster.fsdm.client.services.*`), including CRTP-driven fluent setters, reactive Uni-returning SPI operations, and system/token cache helpers.
 - It relies on **Guiced** for dependency injection, service discovery, and lifecycle contributions (`ActivityMasterClientModuleInclusion`, `ActivityMasterClientPreStartup`).
-- The runtime stack uses **Vert.x 5** event loops and **Hibernate Reactive 7** to ensure non-blocking access to the **PostgreSQL** implementation of the Financial Services Data Model (FSDM).
+- The runtime stack uses **Vert.x 5** event loops and **Hibernate Reactive 5.1** to ensure non-blocking access to the **PostgreSQL** implementation of the Financial Services Data Model (FSDM).
 - This host repository consumes the **Rules Repository submodule** to stay aligned with enterprise-wide RULES/GUIDES/GLOSSARY/IMPLEMENTATION artifacts and closes loops between policy and execution.

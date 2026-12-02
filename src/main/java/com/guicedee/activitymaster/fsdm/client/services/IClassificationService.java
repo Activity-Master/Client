@@ -456,13 +456,10 @@ public interface IClassificationService<J extends IClassificationService<J>> {
             Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken);
 
     /**
-     * Stateless variant of {@link #resolveClassificationIdByName(Mutiny.StatelessSession, UUID, UUID, UUID, String)}.
-     * <p>
      * Resolves the classification id via a scalar native-SQL lookup (never hydrating the {@code @Cacheable}
      * {@code Classification} entity, which carries an eager {@code concept} association), so it is safe on a
-     * {@link Mutiny.StatelessSession}. Shares the same
-     * {@link com.guicedee.activitymaster.fsdm.client.services.cache.NameIdCache} key space as the managed
-     * resolver, so a value cached by either path is reused by both.
+     * {@link Mutiny.StatelessSession}. Supplying both the system and the concept scopes the lookup
+     * and its cache entry. Otherwise the lookup uses the enterprise and classification name.
      */
     default Uni<UUID> resolveClassificationIdByName(
             Mutiny.StatelessSession session,
@@ -470,6 +467,23 @@ public interface IClassificationService<J extends IClassificationService<J>> {
             UUID systemId,
             UUID conceptId,
             String classificationName) {
-        return null;
+        boolean scoped = systemId != null && conceptId != null;
+        return com.guicedee.activitymaster.fsdm.client.services.cache.NameIdCache.getClassificationId(
+                session, enterpriseId, scoped ? systemId : null, scoped ? conceptId : null, classificationName,
+                (sess, name) -> {
+                    String sql = """
+                            select classificationid from classification.classification
+                            where enterpriseid = :ent and classificationname = :name
+                              and effectivefromdate <= current_timestamp and effectivetodate > current_timestamp
+                              and activeflagid = (select activeflagid from dbo.activeflag
+                                                  where enterpriseid = :ent and activeflagname = 'Active')
+                            """;
+                    if (scoped) sql += " and systemid = :system and classificationdataconceptid = :concept";
+                    var query = sess.createNativeQuery(sql, UUID.class)
+                            .setParameter("ent", enterpriseId)
+                            .setParameter("name", name);
+                    if (scoped) query.setParameter("system", systemId).setParameter("concept", conceptId);
+                    return query.getSingleResult();
+                });
     }
 }

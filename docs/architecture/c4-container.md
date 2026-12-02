@@ -9,7 +9,7 @@ C4Container
         Container(runtime, "Vert.x 5 Event Loop", "Vert.x + Mutiny", "Executes reactive flows, such as `Mutiny.Session` and `ISystemsService` API calls.")
     }
     System_Ext(postgres, "PostgreSQL Database", "Stores FSDM domain tables (enterprise/system/token metadata)")
-    System_Ext(hibernate_reactive, "Hibernate Reactive 7", "Provides non-blocking persistence backed by Mutiny SessionFactory")
+    System_Ext(hibernate_reactive, "Hibernate Reactive 5.1", "Provides non-blocking persistence backed by Mutiny SessionFactory")
     System_Ext(entity_assist, "Entity Assist Reactive", "Supplies entity hierarchies and builders used by the client APIs")
     System_Ext(rules_repo, "Rules Repository Submodule", "Provides RULES/GUIDES/GLOSSARY/IMPLEMENTATION references")
 
@@ -25,5 +25,5 @@ C4Container
 ## Narrative
 - The **Activity Master Client** module is built as a Maven Java 25 artifact that exports SPI interfaces (`com.guicedee.activitymaster.fsdm.client.services.*`) and fluent CRTP helpers, relying on Guiced for wiring and lifecycle integration.
 - **GuicedInjection** discovers the module via `ActivityMasterClientModuleInclusion`, applies `ConsoleLogActivityMasterProgressMaster`, and invites pre-startup hooks (`ActivityMasterClientPreStartup`).
-- **Vert.x 5 / Mutiny** powers the runtime, supplying `Mutiny.Session` contexts consumed by `ISystemsService`, `ISystems`, and `ISystemToken` helpers while the module backs data with **Hibernate Reactive 7** against **PostgreSQL**.
+- **Vert.x 5 / Mutiny** powers the runtime, supplying `Mutiny.Session` contexts consumed by `ISystemsService`, `ISystems`, and `ISystemToken` helpers while the module backs data with **Hibernate Reactive 5.1** against **PostgreSQL**.
 - This repository documents the system via the **Rules Repository submodule** to close the loop across RULES, GUIDES, GLOSSARY, and IMPLEMENTATION, ensuring compliance with the adopted governance model.
