@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.entityassist.RootEntity;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.*;
@@ -117,8 +118,17 @@ public interface IManageRules<J extends IWarehouseBaseTable<J, ?, ? extends Seri
         return q.getAll().map(list -> (List<IRelationshipValue<J, IRules<?, ?>, ?>>) list);
     }
 
-    @SuppressWarnings("unchecked")
     default Uni<Long> numberOfRuless(
+            Mutiny.StatelessSession session,
+            String classificationValue,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return rulesQuery(session, classificationValue, value, system, identityToken).getCount();
+    }
+
+    @SuppressWarnings("unchecked")
+    private IQueryBuilder<?, ?, ?> rulesQuery(
             Mutiny.StatelessSession session,
             String classificationValue,
             String value,
@@ -135,8 +145,7 @@ public interface IManageRules<J extends IWarehouseBaseTable<J, ?, ? extends Seri
                 .withClassification(finalClassificationValue, system)
                 .inActiveRange()
                 .inDateRange()
-                .canRead(system, identityToken)
-                .getCount();
+                .canRead(system, identityToken);
     }
 
     default Uni<Boolean> hasRuless(
@@ -145,8 +154,7 @@ public interface IManageRules<J extends IWarehouseBaseTable<J, ?, ? extends Seri
             String searchValue,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return numberOfRuless(session, resourceItemTypeName, searchValue, system, identityToken)
-                .map(count -> count > 0);
+        return rulesQuery(session, resourceItemTypeName, searchValue, system, identityToken).exists();
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

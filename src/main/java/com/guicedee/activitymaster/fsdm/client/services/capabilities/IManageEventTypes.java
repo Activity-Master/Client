@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.entityassist.RootEntity;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.*;
@@ -116,12 +117,22 @@ public interface IManageEventTypes<J extends IWarehouseBaseTable<J, ?, ? extends
             String eventItemTypeName,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return numberOfEventTypes(session, classificationName, eventItemTypeName, system, identityToken)
-                .map(count -> count > 0);
+        return eventTypesQuery(session, classificationName, eventItemTypeName, system, identityToken)
+                .chain(IQueryBuilder::exists);
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
     default Uni<Long> numberOfEventTypes(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String eventItemTypeName,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return eventTypesQuery(session, classificationName, eventItemTypeName, system, identityToken)
+                .chain(IQueryBuilder::getCount);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Uni<IQueryBuilder<?, ?, ?>> eventTypesQuery(
             Mutiny.StatelessSession session,
             String classificationName,
             String eventItemTypeName,
@@ -132,14 +143,13 @@ public interface IManageEventTypes<J extends IWarehouseBaseTable<J, ?, ? extends
         IEventService<?> eventService = get(IEventService.class);
         return eventService
                 .findEventType(session, eventItemTypeName, system, identityToken)
-                .chain(eventType -> tableForClassification
+                .map(eventType -> tableForClassification
                         .builder(session)
                         .findLink((J) this, eventType, null)
                         .inActiveRange()
                         .withClassification(classificationName, system)
                         .inDateRange()
-                        .canRead(system, identityToken)
-                        .getCount());
+                        .canRead(system, identityToken));
     }
 
     default Uni<IRelationshipValue<J, IEventType<?, ?>, ?>> addEventTypes(

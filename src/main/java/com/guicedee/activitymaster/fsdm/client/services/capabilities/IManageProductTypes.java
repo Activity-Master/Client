@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.entityassist.RootEntity;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.*;
@@ -122,12 +123,22 @@ public interface IManageProductTypes<J extends IWarehouseBaseTable<J, ?, ? exten
             String productTypeName,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return numberOfProductTypes(session, classificationName, productTypeName, system, identityToken)
-                .map(count -> count > 0);
+        return productTypesQuery(session, classificationName, productTypeName, system, identityToken)
+                .chain(IQueryBuilder::exists);
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
     default Uni<Long> numberOfProductTypes(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String productItemTypeName,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return productTypesQuery(session, classificationName, productItemTypeName, system, identityToken)
+                .chain(IQueryBuilder::getCount);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Uni<IQueryBuilder<?, ?, ?>> productTypesQuery(
             Mutiny.StatelessSession session,
             String classificationName,
             String productItemTypeName,
@@ -138,14 +149,13 @@ public interface IManageProductTypes<J extends IWarehouseBaseTable<J, ?, ? exten
         IProductService<?> productService = get(IProductService.class);
         return productService
                 .findProductTypeForProduct(session, productItemTypeName, system, identityToken)
-                .chain(productType -> tableForClassification
+                .map(productType -> tableForClassification
                         .builder(session)
                         .findLink((J) this, productType, null)
                         .inActiveRange()
                         .withClassification(classificationName, system)
                         .inDateRange()
-                        .canRead(system, identityToken)
-                        .getCount());
+                        .canRead(system, identityToken));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.entityassist.enumerations.OrderByType;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.*;
@@ -208,8 +209,17 @@ public interface IManageProducts<J extends IWarehouseBaseTable<J, ?, ? extends S
                 (List<IRelationshipValue<J, IProduct<?, ?>, ?>>) list);
     }
 
-    @SuppressWarnings("unchecked")
     default Uni<Long> numberOfProducts(
+            Mutiny.StatelessSession session,
+            String classificationValue,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return productsQuery(session, classificationValue, value, system, identityToken).getCount();
+    }
+
+    @SuppressWarnings("unchecked")
+    private IQueryBuilder<?, ?, ?> productsQuery(
             Mutiny.StatelessSession session,
             String classificationValue,
             String value,
@@ -226,8 +236,7 @@ public interface IManageProducts<J extends IWarehouseBaseTable<J, ?, ? extends S
                 .withClassification(finalClassificationValue, system)
                 .inActiveRange()
                 .inDateRange()
-                .canRead(system, identityToken)
-                .getCount();
+                .canRead(system, identityToken);
     }
 
     default Uni<Boolean> hasProducts(
@@ -236,8 +245,7 @@ public interface IManageProducts<J extends IWarehouseBaseTable<J, ?, ? extends S
             String searchValue,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return numberOfProducts(session, productTypeName, searchValue, system, identityToken)
-                .map(count -> count > 0);
+        return productsQuery(session, productTypeName, searchValue, system, identityToken).exists();
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

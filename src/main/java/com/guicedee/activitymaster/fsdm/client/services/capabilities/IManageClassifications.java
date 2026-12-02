@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.entityassist.enumerations.OrderByType;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.IActiveFlagService;
@@ -63,8 +64,18 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
      * value. Uses a scalar {@code getCount()} (never hydrating the @Cacheable link entity) and the
      * enterprise from {@code system.getEnterprise()}; no {@code canRead} gating (counts the raw rows).
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     default Uni<Long> numberOfClassifications(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return classificationsQuery(session, classificationName, value, system, identityToken)
+                .chain(IQueryBuilder::getCount);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Uni<IQueryBuilder<?, ?, ?>> classificationsQuery(
             Mutiny.StatelessSession session,
             String classificationName,
             String value,
@@ -75,13 +86,12 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
         IClassificationService<?> classificationService = get(IClassificationService.class);
         return classificationService
                 .find(session, classificationName, system, identityToken)
-                .chain(classification -> relationshipTable
+                .map(classification -> relationshipTable
                         .builder(session)
                         .findLink((J) this, classification, value)
                         .inActiveRange()
                         .inDateRange()
-                        .withEnterprise(system.getEnterprise())
-                        .getCount());
+                        .withEnterprise(system.getEnterprise()));
     }
 
     /** Stateless variant of {@link #hasClassifications(Mutiny.StatelessSession, Enum, String, ISystems, UUID...)}. */
@@ -101,8 +111,8 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
             String value,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return numberOfClassifications(session, classificationName, value, system, identityToken)
-                .map(count -> count > 0);
+        return classificationsQuery(session, classificationName, value, system, identityToken)
+                .chain(IQueryBuilder::exists);
     }
 
     /** Stateless variant of {@link #findClassifications(Mutiny.StatelessSession, String, ISystems, UUID...)} — link rows are stateless-safe. */
@@ -410,7 +420,7 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
 
     // =============================================================================================
     // Stateless relationship-classification adds. These mirror addOrReuse/addOrUpdateClassification but
-    // run entirely on a {@link Mutiny.StatelessSession}: existence is a scalar getCount() (never hydrating
+    // run entirely on a {@link Mutiny.StatelessSession}: existence is a scalar exists() (never hydrating
     // the @Cacheable link entity), the link row is written with session.insert, and its default security is
     // provisioned via the stateless resolveDefaultGroupFolderTokens + createDefaultSecurity path (tolerant:
     // it is re-applied by the security bootstrap's batch apply-defaults phase). The enterprise reference is
@@ -632,9 +642,9 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
                         .inActiveRange()
                         .inDateRange()
                         .withEnterprise(enterprise)
-                        .getCount()
-                        .chain(count -> {
-                            if (count != null && count > 0) {
+                        .exists()
+                        .chain(exists -> {
+                            if (exists) {
                                 return Uni.createFrom().voidItem();
                             }
                             IActiveFlagService<?> activeFlagSvc = get(IActiveFlagService.class);

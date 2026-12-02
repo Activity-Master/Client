@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.*;
 import com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderRelationships;
@@ -90,9 +91,9 @@ public interface IManagePartyNameTypes<J extends IWarehouseBaseTable<J, ?, ? ext
                 .inActiveRange()
                 .inDateRange()
                 .withClassification(classificationValue, system)
-                .getCount()
-                .chain(count -> {
-                    if (count != null && count > 0) {
+                .exists()
+                .chain(exists -> {
+                    if (exists) {
                         return Uni.createFrom().voidItem();
                     }
                     return classificationService
@@ -447,8 +448,19 @@ public interface IManagePartyNameTypes<J extends IWarehouseBaseTable<J, ?, ? ext
                 });
     }
 
-    @SuppressWarnings("unchecked")
     default Uni<Long> numberOfInvolvedPartyNameTypes(
+            Mutiny.StatelessSession session,
+            String classificationValue,
+            String nameType,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return involvedPartyNameTypesQuery(session, classificationValue, nameType, value, system, identityToken)
+                .chain(IQueryBuilder::getCount);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Uni<IQueryBuilder<?, ?, ?>> involvedPartyNameTypesQuery(
             Mutiny.StatelessSession session,
             String classificationValue,
             String nameType,
@@ -462,15 +474,14 @@ public interface IManagePartyNameTypes<J extends IWarehouseBaseTable<J, ?, ? ext
                 classificationValue == null ? NoClassification.classificationValue() : classificationValue;
         return partyService
                 .findInvolvedPartyNameType(session, nameType, system, identityToken)
-                .chain(involvedPartyNameType -> relationshipTable
+                .map(involvedPartyNameType -> relationshipTable
                         .builder(session)
                         .findLink((J) this, involvedPartyNameType, null)
                         .withValue(value)
                         .withClassification(finalClassificationValue, system)
                         .inActiveRange()
                         .inDateRange()
-                        .canRead(system, identityToken)
-                        .getCount());
+                        .canRead(system, identityToken));
     }
 
     default Uni<Boolean> hasInvolvedPartyNameTypes(
@@ -480,7 +491,7 @@ public interface IManagePartyNameTypes<J extends IWarehouseBaseTable<J, ?, ? ext
             String searchValue,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return numberOfInvolvedPartyNameTypes(session, classificationName, nameType, searchValue, system, identityToken)
-                .map(count -> count > 0);
+        return involvedPartyNameTypesQuery(session, classificationName, nameType, searchValue, system, identityToken)
+                .chain(IQueryBuilder::exists);
     }
 }

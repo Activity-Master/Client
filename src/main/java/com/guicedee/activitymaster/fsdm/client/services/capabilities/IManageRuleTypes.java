@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.entityassist.RootEntity;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.*;
@@ -130,12 +131,22 @@ public interface IManageRuleTypes<J extends IWarehouseBaseTable<J, ?, ? extends 
             String ruleTypeName,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return numberOfRuleTypes(session, classificationName, ruleTypeName, system, identityToken)
-                .map(count -> count > 0);
+        return ruleTypesQuery(session, classificationName, ruleTypeName, system, identityToken)
+                .chain(IQueryBuilder::exists);
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
     default Uni<Long> numberOfRuleTypes(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String ruleTypeName,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return ruleTypesQuery(session, classificationName, ruleTypeName, system, identityToken)
+                .chain(IQueryBuilder::getCount);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Uni<IQueryBuilder<?, ?, ?>> ruleTypesQuery(
             Mutiny.StatelessSession session,
             String classificationName,
             String ruleTypeName,
@@ -146,14 +157,13 @@ public interface IManageRuleTypes<J extends IWarehouseBaseTable<J, ?, ? extends 
         IRulesService<?> rulesItemService = get(IRulesService.class);
         return rulesItemService
                 .findRulesTypes(session, ruleTypeName, system, identityToken)
-                .chain(ruleType -> tableForClassification
+                .map(ruleType -> tableForClassification
                         .builder(session)
                         .findLink((J) this, ruleType, null)
                         .inActiveRange()
                         .withClassification(classificationName, system)
                         .inDateRange()
-                        .canRead(system, identityToken)
-                        .getCount());
+                        .canRead(system, identityToken));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

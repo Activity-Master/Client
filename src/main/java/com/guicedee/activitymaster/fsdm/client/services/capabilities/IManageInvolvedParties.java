@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.entityassist.RootEntity;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.*;
@@ -136,6 +137,16 @@ public interface IManageInvolvedParties<J extends IWarehouseBaseTable<J, ?, ? ex
             String value,
             ISystems<?, ?> system,
             UUID... identityToken) {
+        return involvedPartiesQuery(session, classificationValue, value, system, identityToken).getCount();
+    }
+
+    @SuppressWarnings("unchecked")
+    private IQueryBuilder<?, ?, ?> involvedPartiesQuery(
+            Mutiny.StatelessSession session,
+            String classificationValue,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         IWarehouseRelationshipTable<?, ?, J, IInvolvedParty<?, ?>, UUID, ?> relationshipTable =
                 get(getInvolvedPartyRelationshipClass());
         final String finalClassificationValue = classificationValue == null
@@ -147,8 +158,7 @@ public interface IManageInvolvedParties<J extends IWarehouseBaseTable<J, ?, ? ex
                 .withClassification(finalClassificationValue, system)
                 .inActiveRange()
                 .inDateRange()
-                .canRead(system, identityToken)
-                .getCount();
+                .canRead(system, identityToken);
     }
 
     default Uni<Boolean> hasInvolvedPartys(
@@ -157,8 +167,8 @@ public interface IManageInvolvedParties<J extends IWarehouseBaseTable<J, ?, ? ex
             String searchValue,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return numberOfInvolvedPartys(session, involvedPartyTypeName, searchValue, system, identityToken)
-                .map(count -> count > 0);
+        return involvedPartiesQuery(session, involvedPartyTypeName, searchValue, system, identityToken)
+                .exists();
     }
 
     default Uni<IRelationshipValue<J, IInvolvedParty<?, ?>, ?>> addInvolvedParty(

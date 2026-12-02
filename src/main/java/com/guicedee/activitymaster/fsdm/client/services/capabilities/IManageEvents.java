@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.entityassist.RootEntity;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.*;
@@ -218,11 +219,16 @@ public interface IManageEvents<J extends IWarehouseBaseTable<J, ?, ? extends Ser
 
     default Uni<Boolean> hasEvents(
             Mutiny.StatelessSession session, String eventItemTypeName, ISystems<?, ?> system, UUID... identityToken) {
-        return numberOfEvents(session, eventItemTypeName, system, identityToken).map(count -> count > 0);
+        return eventsQuery(session, eventItemTypeName, system, identityToken).exists();
+    }
+
+    default Uni<Long> numberOfEvents(
+            Mutiny.StatelessSession session, String eventItemTypeName, ISystems<?, ?> system, UUID... identityToken) {
+        return eventsQuery(session, eventItemTypeName, system, identityToken).getCount();
     }
 
     @SuppressWarnings("unchecked")
-    default Uni<Long> numberOfEvents(
+    private IQueryBuilder<?, ?, ?> eventsQuery(
             Mutiny.StatelessSession session, String eventItemTypeName, ISystems<?, ?> system, UUID... identityToken) {
         IWarehouseRelationshipTable<?, ?, J, IEvent<?, ?>, java.util.UUID, ?> tableForClassification =
                 get(getEventRelationshipClass());
@@ -231,8 +237,7 @@ public interface IManageEvents<J extends IWarehouseBaseTable<J, ?, ? extends Ser
                 .findLink((J) this, null, null)
                 .inActiveRange()
                 .inDateRange()
-                .canRead(system, identityToken)
-                .getCount();
+                .canRead(system, identityToken);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

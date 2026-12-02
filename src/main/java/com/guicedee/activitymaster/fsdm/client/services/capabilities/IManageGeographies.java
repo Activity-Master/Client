@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.*;
 import com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderRelationships;
@@ -106,8 +107,17 @@ public interface IManageGeographies<J extends IWarehouseBaseTable<J, ?, ? extend
         return q.getAll().map(list -> (List<IRelationshipValue<J, IGeography<?, ?>, ?>>) list);
     }
 
-    @SuppressWarnings("unchecked")
     default Uni<Long> numberOfGeography(
+            Mutiny.StatelessSession session,
+            String classificationValue,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return geographyQuery(session, classificationValue, value, system, identityToken).getCount();
+    }
+
+    @SuppressWarnings("unchecked")
+    private IQueryBuilder<?, ?, ?> geographyQuery(
             Mutiny.StatelessSession session,
             String classificationValue,
             String value,
@@ -124,8 +134,7 @@ public interface IManageGeographies<J extends IWarehouseBaseTable<J, ?, ? extend
                 .withClassification(finalClassificationValue, system)
                 .inActiveRange()
                 .inDateRange()
-                .canRead(system, identityToken)
-                .getCount();
+                .canRead(system, identityToken);
     }
 
     default Uni<Boolean> hasGeography(
@@ -134,8 +143,7 @@ public interface IManageGeographies<J extends IWarehouseBaseTable<J, ?, ? extend
             String searchValue,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return numberOfGeography(session, geographyTypeName, searchValue, system, identityToken)
-                .map(count -> count > 0);
+        return geographyQuery(session, geographyTypeName, searchValue, system, identityToken).exists();
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

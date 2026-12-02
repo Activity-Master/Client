@@ -197,6 +197,9 @@ public interface IWarehouseCoreTable<
     /** Stateless variant of {@link #countDefaultSecurity(org.hibernate.reactive.mutiny.Mutiny.StatelessSession)} — a scalar COUNT (no hydration). */
     Uni<Long> countDefaultSecurity(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session);
 
+    /** Whether this row has any in-date security links. */
+    Uni<Boolean> hasDefaultSecurity(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session);
+
     /** Stateless variant of {@link #canRead(org.hibernate.reactive.mutiny.Mutiny.StatelessSession, ISystems, UUID...)}. */
     Uni<Boolean> canRead(
             org.hibernate.reactive.mutiny.Mutiny.StatelessSession session,

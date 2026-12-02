@@ -98,8 +98,7 @@ public interface IContainsHierarchy<J extends IWarehouseBaseTable<J, ?, I>, I ex
     /**
      * Stateless variant of {@link #addChild(Mutiny.StatelessSession, IWarehouseTable, String, String, ISystems, UUID...)}.
      * <p>
-     * Existence is checked with a scalar {@code getCount()} (never hydrating the {@code @Cacheable} link
-     * entity, which a stateless session cannot assemble). The active flag is resolved explicitly (the prepped
+     * A scalar existence check avoids hydrating the cacheable link entity. The active flag is resolved explicitly (the prepped
      * stateless {@code system} carries a {@code null} eager active-flag association), the link row is written
      * with {@code session.insert(...)}, and its default-security matrix is provisioned through the stateless
      * {@code resolveDefaultGroupFolderTokens} + {@code createDefaultSecurity} path.
@@ -133,9 +132,9 @@ public interface IContainsHierarchy<J extends IWarehouseBaseTable<J, ?, I>, I ex
                         .inDateRange()
                         .withClassification(finalClassificationName, system)
                         .withEnterprise(ent)
-                        .getCount()
+                        .exists()
                         .chain(existing -> {
-                            if (existing != null && existing > 0) {
+                            if (existing) {
                                 return Uni.createFrom().item(me);
                             }
                             IActiveFlagService<?> afs = get(IActiveFlagService.class);

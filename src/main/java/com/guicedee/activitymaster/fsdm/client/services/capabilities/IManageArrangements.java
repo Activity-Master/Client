@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.entityassist.RootEntity;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.*;
@@ -119,8 +120,17 @@ public interface IManageArrangements<J extends IWarehouseBaseTable<J, ?, ? exten
         return q.getAll().map(list -> (List<IRelationshipValue<J, IArrangement<?, ?>, ?>>) list);
     }
 
-    @SuppressWarnings("unchecked")
     default Uni<Long> numberOfArrangements(
+            Mutiny.StatelessSession session,
+            String classificationValue,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return arrangementsQuery(session, classificationValue, value, system, identityToken).getCount();
+    }
+
+    @SuppressWarnings("unchecked")
+    private IQueryBuilder<?, ?, ?> arrangementsQuery(
             Mutiny.StatelessSession session,
             String classificationValue,
             String value,
@@ -137,8 +147,7 @@ public interface IManageArrangements<J extends IWarehouseBaseTable<J, ?, ? exten
                 .withClassification(finalClassificationValue, system)
                 .inActiveRange()
                 .inDateRange()
-                .canRead(system, identityToken)
-                .getCount();
+                .canRead(system, identityToken);
     }
 
     default Uni<Boolean> hasArrangements(
@@ -147,8 +156,7 @@ public interface IManageArrangements<J extends IWarehouseBaseTable<J, ?, ? exten
             String searchValue,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return numberOfArrangements(session, arrangementTypeName, searchValue, system, identityToken)
-                .map(count -> count > 0);
+        return arrangementsQuery(session, arrangementTypeName, searchValue, system, identityToken).exists();
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

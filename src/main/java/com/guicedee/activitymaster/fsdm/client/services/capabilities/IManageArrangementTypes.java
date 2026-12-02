@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.entityassist.RootEntity;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.IActiveFlagService;
@@ -138,8 +139,19 @@ public interface IManageArrangementTypes<J extends IWarehouseBaseTable<J, ?, ? e
                 });
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
     default Uni<Long> numberOfArrangementTypes(
+            Mutiny.StatelessSession session,
+            String classificationValue,
+            String arrangementTypeName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return arrangementTypesQuery(session, classificationValue, arrangementTypeName, value, system, identityToken)
+                .chain(IQueryBuilder::getCount);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Uni<IQueryBuilder<?, ?, ?>> arrangementTypesQuery(
             Mutiny.StatelessSession session,
             String classificationValue,
             String arrangementTypeName,
@@ -154,14 +166,13 @@ public interface IManageArrangementTypes<J extends IWarehouseBaseTable<J, ?, ? e
         IArrangementsService<?> partyService = get(IArrangementsService.class);
         return partyService
                 .findArrangementType(session, arrangementTypeName, system, identityToken)
-                .chain(arrangementType -> relationshipTable
+                .map(arrangementType -> relationshipTable
                         .builder(session)
                         .findLink((J) this, null, value)
                         .withClassification(finalClassificationValue, system)
                         .inActiveRange()
                         .inDateRange()
-                        .canRead(system, identityToken)
-                        .getCount());
+                        .canRead(system, identityToken));
     }
 
     default Uni<Boolean> hasArrangementTypes(
@@ -171,9 +182,8 @@ public interface IManageArrangementTypes<J extends IWarehouseBaseTable<J, ?, ? e
             String searchValue,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return numberOfArrangementTypes(
-                        session, classificationName, arrangementTypeTypeName, searchValue, system, identityToken)
-                .map(count -> count > 0);
+        return arrangementTypesQuery(
+                        session, classificationName, arrangementTypeTypeName, searchValue, system, identityToken).chain(IQueryBuilder::exists);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

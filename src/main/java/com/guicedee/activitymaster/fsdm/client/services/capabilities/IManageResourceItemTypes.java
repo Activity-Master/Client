@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.entityassist.RootEntity;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.*;
@@ -100,12 +101,22 @@ public interface IManageResourceItemTypes<J extends IWarehouseBaseTable<J, ?, ? 
             String resourceItemTypeName,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return numberOfResourceItemTypes(session, classificationName, resourceItemTypeName, system, identityToken)
-                .map(count -> count > 0);
+        return resourceItemTypesQuery(session, classificationName, resourceItemTypeName, system, identityToken)
+                .chain(IQueryBuilder::exists);
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
     default Uni<Long> numberOfResourceItemTypes(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String resourceItemTypeName,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return resourceItemTypesQuery(session, classificationName, resourceItemTypeName, system, identityToken)
+                .chain(IQueryBuilder::getCount);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Uni<IQueryBuilder<?, ?, ?>> resourceItemTypesQuery(
             Mutiny.StatelessSession session,
             String classificationName,
             String resourceItemTypeName,
@@ -116,14 +127,13 @@ public interface IManageResourceItemTypes<J extends IWarehouseBaseTable<J, ?, ? 
         IResourceItemService<?> resourceItemService = get(IResourceItemService.class);
         return resourceItemService
                 .findResourceItemType(session, resourceItemTypeName, system, identityToken)
-                .chain(resourceItemType -> tableForClassification
+                .map(resourceItemType -> tableForClassification
                         .builder(session)
                         .findLink((J) this, resourceItemType, null)
                         .inActiveRange()
                         .withClassification(classificationName, system)
                         .inDateRange()
-                        .canRead(system, identityToken)
-                        .getCount());
+                        .canRead(system, identityToken));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

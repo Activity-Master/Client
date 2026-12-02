@@ -1,5 +1,6 @@
 package com.guicedee.activitymaster.fsdm.client.services.capabilities;
 
+import com.entityassist.services.querybuilders.IQueryBuilder;
 import com.entityassist.RootEntity;
 import com.google.common.base.Strings;
 import com.guicedee.activitymaster.fsdm.client.services.*;
@@ -134,8 +135,17 @@ public interface IManageResourceItems<J extends IWarehouseBaseTable<J, ?, ? exte
         return q.getAll().map(list -> (List<IRelationshipValue<J, IResourceItem<?, ?>, ?>>) list);
     }
 
-    @SuppressWarnings("unchecked")
     default Uni<Long> numberOfResourceItems(
+            Mutiny.StatelessSession session,
+            String classificationValue,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return resourceItemsQuery(session, classificationValue, value, system, identityToken).getCount();
+    }
+
+    @SuppressWarnings("unchecked")
+    private IQueryBuilder<?, ?, ?> resourceItemsQuery(
             Mutiny.StatelessSession session,
             String classificationValue,
             String value,
@@ -152,8 +162,7 @@ public interface IManageResourceItems<J extends IWarehouseBaseTable<J, ?, ? exte
                 .withClassification(finalClassificationValue, system)
                 .inActiveRange()
                 .inDateRange()
-                .canRead(system, identityToken)
-                .getCount();
+                .canRead(system, identityToken);
     }
 
     default Uni<Boolean> hasResourceItems(
@@ -162,8 +171,7 @@ public interface IManageResourceItems<J extends IWarehouseBaseTable<J, ?, ? exte
             String searchValue,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return numberOfResourceItems(session, resourceItemName, searchValue, system, identityToken)
-                .map(count -> count > 0);
+        return resourceItemsQuery(session, resourceItemName, searchValue, system, identityToken).exists();
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
