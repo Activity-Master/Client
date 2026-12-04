@@ -1,0 +1,8 @@
+{
+  "reflection": [
+    {
+      "type": "com.guicedee.activitymaster.fsdm.client.services.rest.RestClients",
+      "allDeclaredFields": true
+    }
+  ]
+}

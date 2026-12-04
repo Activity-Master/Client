@@ -53,6 +53,8 @@ module com.guicedee.activitymaster.fsdm.client {
     uses IOnExpireUser;
     uses IActivityMasterProgressMonitor;
 
+    provides com.guicedee.client.services.IGuiceDiscovery with
+            com.guicedee.activitymaster.fsdm.client.implementations.ActivityMasterClientDiscovery;
     provides IActivityMasterProgressMonitor with
             ConsoleLogActivityMasterProgressMaster;
     provides IGuiceScanModuleInclusions with
