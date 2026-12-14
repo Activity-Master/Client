@@ -90,6 +90,22 @@ public interface IWarehouseCoreTable<
             Map<String, ISecurityToken<?, ?>> groupFolderTokens,
             UUID... identityToken);
 
+    /** Apply the runtime access policy to a single link, keeping installer grants separate. */
+    default Uni<Long> createRecordSecurity(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            IEnterprise<?, ?> enterprise,
+            IActiveFlag<?, ?> activeFlag,
+            Map<String, ISecurityToken<?, ?>> groupFolderTokens,
+            UUID... identityToken) {
+        if (com.guicedee.activitymaster.fsdm.client.services.administration.ActivityMasterConfiguration.get()
+                .isSecurityEnabled()) {
+            return createScopeRestrictedSecurity(
+                    session, system, enterprise, activeFlag, groupFolderTokens, null, identityToken);
+        }
+        return createDefaultSecurity(session, system, enterprise, activeFlag, groupFolderTokens, identityToken);
+    }
+
     /**
      * Writes a <strong>single</strong> security grant row for this entity, pairing it with an
      * <em>arbitrary</em> security token and explicit {create, update, delete, read} flags, on a

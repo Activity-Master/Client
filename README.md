@@ -109,3 +109,13 @@ Use the diagrams in `docs/architecture/` (context + container + component plus s
 
 ## Stage Gates & Diagrams
 Blanket approval was granted for this run, so documentation stages proceed without STOP waits. Always reference the Mermaid MCP server when discussing diagrams to maintain traceability from PACT + RULES + GUIDES + IMPLEMENTATION + `docs/architecture/*`.
+
+### Stateless relationship writes
+
+Classification reuse keeps the existing value. Update uses the existing
+history-preserving update path. Single classification and resource links use
+restricted grants when security is enabled. Initial enterprise identity setup
+can precede group-folder creation while security is disabled. Runtime lookup
+failures propagate. The seven client tests and Core account, password and
+relationship security fixtures exercise these paths. Run Maven verify with
+JDK 25 and use the matching Core snapshot for integration coverage.

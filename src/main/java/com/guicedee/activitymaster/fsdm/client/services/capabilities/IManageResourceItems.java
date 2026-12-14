@@ -217,10 +217,8 @@ public interface IManageResourceItems<J extends IWarehouseBaseTable<J, ?, ? exte
                             }
                             return session.insert(tableForClassification)
                                     .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                            .chain(tokens -> core.createDefaultSecurity(
-                                                    session, system, enterprise, activeFlag, tokens, identityToken))
-                                            .onFailure()
-                                            .recoverWithItem(0L))
+                                            .chain(tokens -> core.createRecordSecurity(
+                                                    session, system, enterprise, activeFlag, tokens, identityToken)))
                                     .replaceWith(
                                             (IRelationshipValue<J, IResourceItem<?, ?>, ?>) tableForClassification);
                         }));
@@ -344,15 +342,13 @@ public interface IManageResourceItems<J extends IWarehouseBaseTable<J, ?, ? exte
                                                                     session, newTableForClassification)
                                                             .chain(() -> sts.resolveDefaultGroupFolderTokens(
                                                                             session, system, identityToken)
-                                                                    .chain(tokens -> core.createDefaultSecurity(
+                                                                    .chain(tokens -> core.createRecordSecurity(
                                                                             session,
                                                                             system,
                                                                             enterprise,
                                                                             activeFlag,
                                                                             tokens,
-                                                                            identityToken))
-                                                                    .onFailure()
-                                                                    .recoverWithItem(0L))
+                                                                            identityToken)))
                                                             .replaceWith((IRelationshipValue<J, IResourceItem<?, ?>, ?>)
                                                                     newTableForClassification);
                                                 });

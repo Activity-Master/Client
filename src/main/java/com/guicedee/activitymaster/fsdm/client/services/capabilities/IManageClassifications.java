@@ -410,10 +410,9 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
                             return configureForClassification(session, tableForClassification, classification, system)
                                     .chain(() -> session.insert(tableForClassification))
                                     .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                            .chain(tokens -> core.createDefaultSecurity(
+                                            .chain(tokens -> core.createRecordSecurity(
                                                     session, system, enterprise, activeFlag, tokens, identityToken))
-                                            .onFailure()
-                                            .recoverWithItem(0L)
+                                            .onFailure(failure -> missingInstallerToken((Throwable) failure)).recoverWithItem(0L)
                                             .replaceWithVoid());
                         }));
     }
@@ -425,7 +424,7 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
     // provisioned via the stateless resolveDefaultGroupFolderTokens + createDefaultSecurity path (tolerant:
     // it is re-applied by the security bootstrap's batch apply-defaults phase). The enterprise reference is
     // taken from system.getEnterprise() (the prepped/created system carries it), so no managed lazy fetch is
-    // needed. Both variants are find-or-insert (idempotent) and return Void — the install-chain callers
+    // needed. Reuse preserves existing values while update replaces changed values. Both return Void — the install-chain callers
     // discard the link instance.
     // =============================================================================================
 
@@ -496,10 +495,10 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
             String value,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return addOrInsertClassificationStateless(session, classificationName, concept, value, system, identityToken);
+        return addOrInsertClassificationStateless(session, classificationName, concept, value, system, false, identityToken);
     }
 
-    /** Stateless add-or-update classification link (Enum name) — find-or-insert, idempotent on re-install. */
+    /** Stateless add-or-update classification link (Enum name) — update an existing link or insert a new one. */
     default Uni<Void> addOrUpdateClassification(
             Mutiny.StatelessSession session,
             Enum<?> classificationName,
@@ -517,7 +516,7 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
                 identityToken);
     }
 
-    /** Stateless add-or-update classification link (Enum name with concept) — find-or-insert, idempotent on re-install. */
+    /** Stateless add-or-update classification link (Enum name with concept) — update an existing link or insert a new one. */
     default Uni<Void> addOrUpdateClassification(
             Mutiny.StatelessSession session,
             Enum<?> classificationName,
@@ -530,7 +529,7 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
                 session, classificationName.toString(), concept, searchValue, value, system, identityToken);
     }
 
-    /** Stateless add-or-update classification link (String name) — find-or-insert, idempotent on re-install. */
+    /** Stateless add-or-update classification link (String name) — update an existing link or insert a new one. */
     default Uni<Void> addOrUpdateClassification(
             Mutiny.StatelessSession session,
             String classificationName,
@@ -548,7 +547,7 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
                 identityToken);
     }
 
-    /** Stateless add-or-update classification link (String name with concept) — find-or-insert, idempotent on re-install. */
+    /** Stateless add-or-update classification link (String name with concept) — update an existing link or insert a new one. */
     default Uni<Void> addOrUpdateClassification(
             Mutiny.StatelessSession session,
             String classificationName,
@@ -557,7 +556,7 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
             String value,
             ISystems<?, ?> system,
             UUID... identityToken) {
-        return addOrInsertClassificationStateless(session, classificationName, concept, value, system, identityToken);
+        return addOrInsertClassificationStateless(session, classificationName, concept, value, system, true, identityToken);
     }
 
     // ---- Stateless add-or-update convenience overloads (value only — no explicit searchValue) ----
@@ -619,6 +618,13 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
         return addOrUpdateClassification(session, classificationName, concept, null, value, system, identityToken);
     }
 
+    // The initial enterprise identity precedes the installation of the group folders.
+    private static boolean missingInstallerToken(Throwable failure) {
+        return failure instanceof NoResultException
+                && !com.guicedee.activitymaster.fsdm.client.services.administration.ActivityMasterConfiguration.get()
+                        .isSecurityEnabled();
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     private Uni<Void> addOrInsertClassificationStateless(
             Mutiny.StatelessSession session,
@@ -626,6 +632,7 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
             EnterpriseClassificationDataConcepts concept,
             String value,
             ISystems<?, ?> system,
+            boolean updateExisting,
             UUID... identityToken) {
         IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?> tableForClassification =
                 (IWarehouseRelationshipClassificationTable<?, ?, J, IClassification<?, ?>, UUID, ?>)
@@ -645,7 +652,9 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
                         .exists()
                         .chain(exists -> {
                             if (exists) {
-                                return Uni.createFrom().voidItem();
+                                return updateExisting
+                                        ? updateClassificationStateless(session, classificationName, value, system, identityToken)
+                                        : Uni.createFrom().voidItem();
                             }
                             IActiveFlagService<?> activeFlagSvc = get(IActiveFlagService.class);
                             return activeFlagSvc
@@ -682,15 +691,14 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
                                                                     tableForClassification;
                                                     return sts.resolveDefaultGroupFolderTokens(
                                                                     session, system, identityToken)
-                                                            .chain(tokens -> core.createDefaultSecurity(
+                                                            .chain(tokens -> core.createRecordSecurity(
                                                                     session,
                                                                     system,
                                                                     enterprise,
                                                                     activeFlag,
                                                                     tokens,
                                                                     identityToken))
-                                                            .onFailure()
-                                                            .recoverWithItem(0L)
+                                                            .onFailure(failure -> missingInstallerToken((Throwable) failure)).recoverWithItem(0L)
                                                             .replaceWithVoid();
                                                 });
                                     });
@@ -954,15 +962,13 @@ public interface IManageClassifications<J extends IWarehouseBaseTable<J, ?, ? ex
                                                                 SCDLinkMaintenance.insertReplacement(session, newRow))
                                                         .chain(() -> sts.resolveDefaultGroupFolderTokens(
                                                                         session, system, identityToken)
-                                                                .chain(tokens -> core.createDefaultSecurity(
+                                                                .chain(tokens -> core.createRecordSecurity(
                                                                         session,
                                                                         system,
                                                                         enterprise,
                                                                         activeFlag,
                                                                         tokens,
-                                                                        identityToken))
-                                                                .onFailure()
-                                                                .recoverWithItem(0L))
+                                                                        identityToken)))
                                                         .replaceWithVoid();
                                             }));
                         }));

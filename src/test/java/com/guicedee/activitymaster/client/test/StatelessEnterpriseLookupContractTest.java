@@ -88,7 +88,7 @@ class StatelessEnterpriseLookupContractTest {
                 }
             });
             var temporary = proxy(IGuiceContext.class, (self, method, args) -> switch (method.getName()) {
-                case "inject" -> injector;
+                case "inject", "injectorForLookup" -> injector;
                 case "existingInjector" -> Optional.empty();
                 default -> throw new AssertionError("This control must not start a global Guice context");
             });
