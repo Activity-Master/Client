@@ -19,6 +19,7 @@ import com.guicedee.activitymaster.fsdm.client.services.rest.parties.PartyUpdate
 import com.guicedee.activitymaster.fsdm.client.services.rest.resourceitems.*;
 import com.guicedee.rest.client.RestClient;
 import com.guicedee.rest.client.annotations.Endpoint;
+import com.guicedee.rest.client.annotations.EndpointOptions;
 import io.smallrye.mutiny.Uni;
 
 public class RestClients {
@@ -93,7 +94,8 @@ public class RestClients {
 
     @Endpoint(
             url = "${ACTIVITY_MASTER_HOST}/{enterpriseName}/resource-item/{systemName}/data/{resourceItemId}",
-            method = "GET")
+            method = "GET",
+            options = @EndpointOptions(defaultAccept = "application/octet-stream"))
     @Named("ResourceItemGetDataService")
     private RestClient<Void, byte[]> resourceItemGetData;
 
