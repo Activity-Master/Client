@@ -4,6 +4,10 @@ import com.entityassist.enumerations.ActiveFlag;
 import com.entityassist.services.querybuilders.IQueryBuilder;
 import io.smallrye.mutiny.Uni;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -31,8 +35,22 @@ public interface IQueryBuilderSCD<J extends IQueryBuilderSCD<J, E, I>, E extends
      */
     public static final LocalDateTime EndOfTime = LocalDateTime.of(2999, 12, 31, 23, 59, 59, 999);
 
+    /** Half-open SCD interval for a mapped or derived row in a projection. */
+    static <T extends Comparable<? super T>> Predicate effectiveAt(
+            CriteriaBuilder cb, Path<?> row, Expression<T> statementTime) {
+        return cb.and(cb.lessThanOrEqualTo(row.<T>get("effectiveFromDate"), statementTime),
+                cb.greaterThan(row.<T>get("effectiveToDate"), statementTime));
+    }
+
+    /** Reuse the owning statement's timestamp expression on this mapped row. */
+    @SuppressWarnings("unchecked")
+    default <T extends Comparable<? super T>> J effectiveAt(Expression<T> statementTime) {
+        getFilters().add(effectiveAt(getCriteriaBuilder(), getRoot(), statementTime));
+        return (J) this;
+    }
+
     /**
-     * Filters for entities where the effective from date is greater than today.
+     * Filters rows effective at PostgreSQL statement time, including the start and excluding the end.
      *
      * @return This builder
      */
@@ -56,7 +74,7 @@ public interface IQueryBuilderSCD<J extends IQueryBuilderSCD<J, E, I>, E extends
     J inDateRange(LocalDateTime effectiveToDate, boolean toDate);
 
     /**
-     * Filters for entities effective from a specified date until now.
+     * Filters rows starting on or after the supplied date and ending by PostgreSQL statement time.
      *
      * @param fromDate The start date
      * @return This builder

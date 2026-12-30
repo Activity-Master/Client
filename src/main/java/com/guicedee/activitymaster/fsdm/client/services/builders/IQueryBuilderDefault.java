@@ -1,5 +1,7 @@
 package com.guicedee.activitymaster.fsdm.client.services.builders;
 
+import com.guicedee.activitymaster.fsdm.client.services.ApplicableTokenQuery;
+import com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.systems.ISystems;
 import com.guicedee.activitymaster.fsdm.client.services.administration.ActivityMasterConfiguration;
 import com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseBaseTable;
 import jakarta.validation.constraints.NotNull;
@@ -19,28 +21,20 @@ import java.util.UUID;
 public interface IQueryBuilderDefault<
                 J extends IQueryBuilderDefault<J, E, I>, E extends IWarehouseBaseTable<E, J, I>, I extends UUID>
         extends IQueryBuilderSCD<J, E, I> {
-    /**
-     * Synchronous query-level <strong>read</strong> trim, available on every default entity query.
-     * Restricts the result set to the supplied pre-resolved readable entity ids — the ids returned by
-     * {@link com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable#readableIds(org.hibernate.reactive.mutiny.Mutiny.StatelessSession, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.systems.ISystems, UUID...)},
-     * which already encodes the {@code securityTokenID IN (applicable)} &and; {@code ReadAllowed = true}
-     * (and in-date-range) rule against this entity's security table.
-     * <p>
-     * Because the applicable-token expansion is resolved with a reactive {@code WITH RECURSIVE} query, it
-     * cannot run inside this synchronous fluent method; resolve the ids first with {@code readableIds(...)}
-     * and then apply them here before {@code getAll()} so list queries are automatically security-trimmed.
-     * <p>
-     * Behaviour:
-     * <ul>
-     *     <li>security disabled in {@link ActivityMasterConfiguration} &rarr; pass-through (no filtering);</li>
-     *     <li>{@code null} ids (unresolved) &rarr; pass-through;</li>
-     *     <li>empty ids (resolved, but nothing readable) &rarr; deny-all (filters to a sentinel id that
-     *         cannot match any real row, so the query returns no rows).</li>
-     * </ul>
-     *
-     * @param readableEntityIds the pre-resolved ids of this entity type that the caller may read
-     * @return This builder
-     */
+
+    /** Apply direct and inherited read grants before pagination when security is enabled. */
+    J canRead(ISystems<?, ?> system, UUID... credentials);
+
+    /** Require create or update permission through a direct or inherited grant when security is enabled. */
+    J canWrite(ISystems<?, ?> system, UUID... credentials);
+
+    /** Always restrict reads to the prepared actor, using the supplied visible flag IDs. */
+    J canRead(ApplicableTokenQuery actor);
+
+    /** Always restrict writes to the prepared actor, using the supplied visible flag IDs. */
+    J canWrite(ApplicableTokenQuery actor);
+
+    /** Compatibility filter for callers that already have readable IDs. Prefer the actor overloads. */
     @NotNull
     @SuppressWarnings("unchecked")
     default J canRead(Collection<UUID> readableEntityIds) {

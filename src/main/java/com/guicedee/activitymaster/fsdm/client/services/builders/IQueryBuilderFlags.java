@@ -3,7 +3,8 @@ package com.guicedee.activitymaster.fsdm.client.services.builders;
 import com.entityassist.enumerations.ActiveFlag;
 import com.entityassist.enumerations.Operand;
 import com.entityassist.enumerations.OrderByType;
-import com.entityassist.querybuilder.builders.JoinExpression;
+import com.entityassist.querybuilder.PermissionCte;
+import com.entityassist.querybuilder.Projection;
 import com.guicedee.activitymaster.fsdm.client.services.IActiveFlagService;
 import com.guicedee.activitymaster.fsdm.client.services.IEnterpriseService;
 import com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag;
@@ -11,6 +12,8 @@ import com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.
 import com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise;
 import com.guicedee.client.IGuiceContext;
 import io.smallrye.mutiny.Uni;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Path;
@@ -22,7 +25,6 @@ import org.hibernate.reactive.mutiny.Mutiny;
 
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -41,6 +43,23 @@ import static com.entityassist.enumerations.Operand.*;
 public interface IQueryBuilderFlags<
                 J extends IQueryBuilderFlags<J, E, I>, E extends IWarehouseBaseTable<E, J, I>, I extends UUID>
         extends IQueryBuilderDefault<J, E, I> {
+
+    /** Access eligibility for a flag itself. This is independent of the named visibility ranges. */
+    static <T extends Comparable<? super T>> Predicate accessibleFlag(CriteriaBuilder cb, Path<?> flag,
+            Expression<UUID> enterprise, Expression<T> statementTime) {
+        return cb.and(cb.equal(flag.get("enterpriseID").get("id"), enterprise),
+                cb.isTrue(flag.get("allowAccess")), IQueryBuilderSCD.effectiveAt(cb, flag, statementTime));
+    }
+
+    /** Shared flag keys for a single enterprise. The owning row still needs its own scope and date checks. */
+    static <T extends Comparable<? super T>> PermissionCte<UUID> currentAccessFlags(Projection<?> p, String name,
+            Expression<UUID> enterprise, Expression<T> statementTime) {
+        return p.permissions(name, UUID.class, flags -> {
+            var flag = flags.from(p.model().entity("ActiveFlag").getJavaType());
+            flags.where(accessibleFlag(p.cb(), flag, enterprise, statementTime));
+            return flag.get("id");
+        });
+    }
 
     /**
      * Converts a collection of strings to a SQL-safe comma-separated string for IN clauses.
@@ -152,13 +171,7 @@ public interface IQueryBuilderFlags<
      */
     @jakarta.validation.constraints.NotNull
     default J inActiveRange() {
-        List<String> flagRange = new ArrayList<>();
-        ActiveFlag.getActiveRangeAndUp().forEach(flag -> flagRange.add(flag.toString()));
-        JoinExpression<?, ?, ?> activeFlagJoin = new JoinExpression<>();
-        join(getAttribute("activeFlagID"), JoinType.INNER, activeFlagJoin);
-
-        getFilters().add(activeFlagJoin.getFilter("name", Operand.InList, flagRange));
-        return (J) this;
+        return inFlagRange(ActiveFlag.getActiveRangeAndUp());
     }
 
     /**
@@ -168,12 +181,18 @@ public interface IQueryBuilderFlags<
      */
     @jakarta.validation.constraints.NotNull
     default J inVisibleRange() {
-        List<String> flagRange = new ArrayList<>();
-        ActiveFlag.getVisibleRangeAndUp().forEach(flag -> flagRange.add(flag.toString()));
-        JoinExpression<?, ?, ?> activeFlagJoin = new JoinExpression<>();
-        join(getAttribute("activeFlagID"), JoinType.INNER, activeFlagJoin);
+        return inFlagRange(ActiveFlag.getVisibleRangeAndUp());
+    }
 
-        getFilters().add(activeFlagJoin.getFilter("name", Operand.InList, flagRange));
+    /** A warehouse row references a flag. A builder for the flag itself overrides this path. */
+    default Path<?> flagForRange() {
+        return getRoot().join("activeFlagID", JoinType.INNER);
+    }
+
+    @SuppressWarnings("unchecked")
+    private J inFlagRange(Collection<ActiveFlag> range) {
+        var names = range.stream().map(ActiveFlag::toString).toList();
+        getFilters().add(flagForRange().get("name").in(names));
         return (J) this;
     }
 

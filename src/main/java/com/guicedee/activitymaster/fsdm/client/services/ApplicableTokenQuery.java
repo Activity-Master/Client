@@ -7,6 +7,8 @@ import java.time.OffsetDateTime;
 import java.util.*;
 
 /** Canonical applicable-token expansion, shared by standalone and composed reads.
+ * The now component retains the preparation time for existing callers. PostgreSQL
+ * evaluates token and membership validity at the start of the executing statement.
  * Prepare after any authority lock wait; never retain this request state across transactions. */
 public record ApplicableTokenQuery(
         UUID enterprise, OffsetDateTime now, Collection<UUID> visible, List<String> identities) {
@@ -35,7 +37,6 @@ public record ApplicableTokenQuery(
     public <T> Mutiny.SelectionQuery<T> bind(Mutiny.SelectionQuery<T> query) {
         return query.setParameter("applicableIdentities", identities)
                 .setParameter("applicableEnterprise", enterprise)
-                .setParameter("applicableNow", now)
                 .setParameter("applicableVisible", visible);
     }
 
@@ -46,7 +47,7 @@ public record ApplicableTokenQuery(
                 + "    where st.securitytoken in (:applicableIdentities) "
                 + "      and st.enterpriseid = :applicableEnterprise "
                 + "      and identitytype.enterpriseid = :applicableEnterprise and identitytype.classificationname <> 'Plugin' "
-                + "      and st.effectivefromdate <= :applicableNow and st.effectivetodate > :applicableNow "
+                + "      and st.effectivefromdate <= statement_timestamp() and st.effectivetodate > statement_timestamp() "
                 + "      and exists(select 1 from dbo.activeflag f where f.activeflagid=st.activeflagid and f.allowaccess=1) "
                 + "  union "
                 + "    select x.parentsecuritytokenid "
@@ -56,10 +57,10 @@ public record ApplicableTokenQuery(
                 + "    join classification.classification parenttype on parenttype.classificationid=parent.securitytokenclassificationid "
                 + "    where x.enterpriseid = :applicableEnterprise "
                 + "      and parent.enterpriseid=:applicableEnterprise and parenttype.enterpriseid=:applicableEnterprise and parenttype.classificationname<>'Plugin' "
-                + "      and parent.effectivefromdate<=:applicableNow and parent.effectivetodate>:applicableNow "
+                + "      and parent.effectivefromdate<=statement_timestamp() and parent.effectivetodate>statement_timestamp() "
                 + "      and exists(select 1 from dbo.activeflag f where f.activeflagid=parent.activeflagid and f.allowaccess=1) "
-                + "      and (x.effectivefromdate <= :applicableNow) "
-                + "      and (x.effectivetodate > :applicableNow) "
+                + "      and (x.effectivefromdate <= statement_timestamp()) "
+                + "      and (x.effectivetodate > statement_timestamp()) "
                 + "      and x.activeflagid in (:applicableVisible) "
                 + ") ";
     }
